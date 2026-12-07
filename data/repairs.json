@@ -14,7 +14,16 @@
         "warranty",
         "approval-limit",
         "diagnostic-charge"
-      ]
+      ],
+      "part": "Cabin filter",
+      "clue": "Dust from the vents or weak airflow",
+      "parts": "Replacement cabin filter",
+      "labor": "Accessing the filter housing and fitting the filter",
+      "position": [
+        54,
+        60
+      ],
+      "costSource": "https://consumer.ftc.gov/articles/0211-auto-repair-basics"
     },
     {
       "id": "wiper-blade-replacement",
@@ -30,7 +39,91 @@
         "warranty",
         "approval-limit",
         "diagnostic-charge"
-      ]
+      ],
+      "part": "Wiper blades",
+      "clue": "Streaks on the windshield",
+      "parts": "Replacement blade or blade set",
+      "labor": "Removing and fitting the blades",
+      "position": [
+        60,
+        32
+      ],
+      "costSource": "https://consumer.ftc.gov/articles/0211-auto-repair-basics"
+    },
+    {
+      "id": "brake-pad-replacement",
+      "label": "Brake pad replacement",
+      "meaning": "Brake pads press against the spinning rotor to slow the wheels. The job replaces worn pads. The shop can confirm which axle and whether other parts are included.",
+      "source": "https://www.aaa.com/autorepair/articles/how-much-to-replace-brake-pads",
+      "reviewed": "2026-12-07",
+      "review": "AI-assisted source review",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "axle-scope"
+      ],
+      "part": "Brake pads",
+      "clue": "Noise when braking",
+      "parts": "A set of brake pads for the quoted axle",
+      "labor": "Removing and fitting pads and checking related hardware",
+      "position": [
+        80,
+        72
+      ],
+      "costSource": "https://repairpal.com/estimator/brake-pad-replacement-cost"
+    },
+    {
+      "id": "battery-replacement",
+      "label": "12-volt battery replacement",
+      "meaning": "The 12-volt battery supplies electrical power for starting in many cars and supports electrical systems. This job replaces that battery. Ask the shop what its tests found.",
+      "source": "https://repairpal.com/estimator/battery-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "AI-assisted source review",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "battery-service"
+      ],
+      "part": "12-volt battery",
+      "clue": "Slow cranking or a car that will not start",
+      "parts": "Replacement 12-volt battery",
+      "labor": "Removing and fitting the battery",
+      "position": [
+        81,
+        51
+      ],
+      "costSource": "https://repairpal.com/estimator/battery-replacement-cost"
+    },
+    {
+      "id": "engine-air-filter-replacement",
+      "label": "Engine air filter replacement",
+      "meaning": "The engine air filter catches debris before intake air reaches the engine. This service replaces that filter inside its housing.",
+      "source": "https://repairpal.com/estimator/air-filter-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "AI-assisted source review",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "filter-type"
+      ],
+      "part": "Engine air filter",
+      "clue": "Routine service or a filter recommendation",
+      "parts": "Replacement engine air filter",
+      "labor": "Accessing the air box and fitting the filter",
+      "position": [
+        88,
+        29
+      ],
+      "costSource": "https://repairpal.com/estimator/air-filter-replacement-cost"
     }
   ],
   "questions": {
@@ -40,7 +133,10 @@
     "evidence": "What did you observe during the inspection?",
     "warranty": "What does the warranty cover?",
     "approval-limit": "Will you contact me for approval before performing additional work that exceeds the agreed amount?",
-    "diagnostic-charge": "Will I owe a diagnostic charge if I have the repair completed somewhere else?"
+    "diagnostic-charge": "Will I owe a diagnostic charge if I have the repair completed somewhere else?",
+    "axle-scope": "Does the quote cover pads only, or rotors too?",
+    "battery-service": "Is a battery test or registration billed separately?",
+    "filter-type": "Can you confirm this is the engine filter, rather than the cabin filter?"
   },
   "questionSources": {
     "approval-limit": "https://consumer.ftc.gov/articles/0211-auto-repair-basics",

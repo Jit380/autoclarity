@@ -98,6 +98,44 @@ try {
      await audit()
    })
  }
+ await test('both layouts explain missing charges and preserve entered amounts when switching modes',async()=>{
+   for(const mode of ['dashboard','guided']){
+     await visit(mode+'.html')
+     await page.locator('.incident-picker summary').click()
+     await page.getByRole('button',{name:'Noise when braking'}).click()
+     assert.equal(await page.inputValue('#repair'),'brake-pad-replacement')
+     assert.equal(await page.locator('#charge-mode').isChecked(),true)
+     if(mode==='guided') await click('next')
+     await page.getByText('A set of brake pads for the quoted axle').waitFor()
+     assert.equal(await page.locator('#partsCents').isVisible(),false)
+     await page.uncheck('#charge-mode')
+     await page.fill('#partsCents','125')
+     await page.check('#charge-mode')
+     if(mode==='guided') await click('next')
+     await page.check('[value="axle-scope"]')
+     if(mode==='guided') await click('next')
+     await page.getByText(/Education summary/).waitFor()
+     assert.equal(await page.locator('#save').isVisible(),false)
+     await page.uncheck('#charge-mode')
+     if(mode==='guided') await click('edit1')
+     assert.equal(await page.inputValue('#partsCents'),'125')
+   }
+ })
+ await test('parts map, keyboard selection, mobile fit and handoff to either version',async()=>{
+   for(const mode of ['dashboard','guided']){
+     await visit('explore.html?from='+mode)
+     await page.setViewportSize({width:320,height:850})
+     await page.getByRole('button',{name:'4. 12-volt battery',exact:true}).press('Enter')
+     await page.getByRole('heading',{name:'12-volt battery',exact:true}).waitFor()
+     await page.getByText('Replacement 12-volt battery',{exact:false}).waitFor()
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+     await audit()
+     await page.getByRole('link',{name:/Continue to/}).click()
+     await page.locator('#repair').waitFor()
+     assert.equal(await page.inputValue('#repair'),'battery-replacement')
+     assert.equal(await page.locator('#charge-mode').isChecked(),true)
+   }
+ })
  await test('corrupt data, obsolete schema and blocked storage recovery',async()=>{
    for(const raw of ['{','{"schemaVersion":8}']){
      await page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,raw]);await visit('saved.html')

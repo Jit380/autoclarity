@@ -1,3 +1,4 @@
+import {costGuide, renderExplorer, repairOptions} from './education.js'
 import {fields, labels, key, money, total, parseAmount, validRecord} from './domain.js'
 
 const root = document.querySelector('#app')
@@ -7,16 +8,19 @@ const $ = id => document.getElementById(id)
 const titles = ['Understand the repair','Review the charges','Prepare your questions','Review your summary']
 let catalog
 let step = 0
+const lookup = new URLSearchParams(location.search)
 const item = id => catalog.repairs.find(repair => repair.id === id)
 const list = rows => '<dl>' + rows.map(([name,value]) => '<dt>'+name+'</dt><dd>'+value+'</dd>').join('') + '</dl>'
 const reference = '<aside class="reference"><small>Fictional reference quote · Shop A</small><h2>Cabin air filter replacement</h2>'+list(labels.map((label,i)=>[label,['$48','$108','$8','$164'][i]]))+'<p>The $8 fee is a fictional amount for this exercise.</p></aside>'
 const button = (id,text,secondary=false) => '<button type="button" id="'+id+'" class="'+(secondary?'secondary':'')+'">'+text+'</button>'
 const repair = () => item($('repair').value)
+const learning = () => $('charge-mode').checked
 function current() {
   return {schemaVersion:1, repairId:$('repair').value, ...Object.fromEntries(fields.map(f=>[f,parseAmount($(f).value)])),
-    questionIds:[...root.querySelectorAll('input:checked')].map(el=>el.value)}
+    questionIds:[...$('choices').querySelectorAll('input:checked')].map(el=>el.value)}
 }
 function reconcile(r) {
+  if ($('charge-mode')?.checked) return 'Comparison is paused. Ask the shop for an itemized quote, then switch back to compare amounts.'
   if (fields.some(f=>r[f]===null)) return 'Enter all four amounts to compare your figures.'
   const difference = total(r)-r.quotedTotalCents
   if (!difference) return 'Charges match the quoted total.'
@@ -25,9 +29,10 @@ function reconcile(r) {
 function summary(r) {
   const rep=item(r.repairId)
   const ready=fields.slice(0,3).every(f=>r[f]!==null)
+  const incomplete = $('charge-mode')?.checked
   return '<h3>'+(rep?.label || 'Choose a repair')+'</h3><p>'+(rep?.meaning || 'Your explanation will appear here.')+'</p>'+
-    list([...fields.map((f,i)=>[labels[i],r[f]===null?'—':money(r[f])]),['Entered total',ready?money(total(r)):'—']])+
-    '<p class="note">'+reconcile(r)+'</p><h3>Questions for the mechanic</h3>'+
+    (incomplete?'<p>Education summary. Comparison and saving become available once you have a complete quote.</p>':list([...fields.map((f,i)=>[labels[i],r[f]===null?'—':money(r[f])]),['Entered total',ready?money(total(r)):'—']]))+
+    '<p class="note">'+(incomplete?'Ask the shop to explain the parts, labor and any separate charges.':reconcile(r))+'</p><h3>Questions for the mechanic</h3>'+
     (r.questionIds.length?'<ul>'+r.questionIds.map(id=>'<li>'+catalog.questions[id]+'</li>').join('')+'</ul>':'<p>Choose at least one question.</p>')
 }
 function update() {
@@ -35,10 +40,15 @@ function update() {
   $('summary').innerHTML=summary(r)
   $('difference').textContent=reconcile(r)
   $('notice').textContent=''
+  root.classList.toggle('education-mode',learning())
+  $('charge-inputs').hidden=learning()
+  $('charge-guide').hidden=!learning()
+  $('charge-guide').innerHTML=costGuide(repair())
+  $('save-controls').hidden=learning()
 }
 function chooseRepair() {
   const rep=repair()
-  $('meaning').innerHTML=rep?'<p>'+rep.meaning+'</p><a href="'+rep.source+'">Read the AAA source</a>':'<p>Select the wording that matches the demo quote.</p>'
+  $('meaning').innerHTML=rep?'<p>'+rep.meaning+'</p><a href="'+rep.source+'">Read the educational source</a>':'<p>Select the wording that matches the demo quote.</p>'
   $('choices').innerHTML=rep?rep.questions.map(id=>'<label class="choice"><input type="checkbox" aria-describedby="questions-error" value="'+id+'">'+catalog.questions[id]+'</label>').join(''):'Choose a repair to see relevant questions.'
   update()
 }
@@ -66,7 +76,7 @@ function validate(index) {
     error('repair',repair()?'':'Choose a supported repair.')
     if (!repair()) target=$('repair')
   }
-  if (index===1) {
+  if (index===1 && !learning()) {
     fields.forEach(f=>{
       error(f,r[f]===null?'Enter 0 to 9,999,999.99 with up to two decimal places.':'')
       if (r[f]===null && !target) target=$(f)
@@ -89,14 +99,27 @@ function validate(index) {
 }
 function workspace() {
   const content=[
-    '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error"><option value="">Choose a repair</option>'+catalog.repairs.map(r=>'<option value="'+r.id+'">'+r.label+'</option>').join('')+'</select><span id="repair-error" class="error"></span><div id="meaning"></div>',
-    '<div class="amounts">'+fields.map((f,i)=>'<div><label for="'+f+'">'+labels[i]+' ($)</label><input id="'+f+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="'+f+'-error"><span class="error" id="'+f+'-error"></span></div>').join('')+'</div><p class="note" id="difference" aria-live="polite"></p>',
+    '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error">'+repairOptions(catalog)+'</select><span id="repair-error" class="error"></span><div id="meaning"></div><details class="incident-picker"><summary>Start with a symptom or service clue</summary><p>Choose an example to learn about a related part. A symptom can have several causes.</p><div id="clues">'+catalog.repairs.map(r=>'<button type="button" class="secondary" data-repair="'+r.id+'">'+r.clue+'</button>').join('')+'</div></details><p><a href="explore.html?from='+mode+'">Explore parts on the car diagram</a></p>',
+    '<div id="charge-guide" hidden></div><div id="charge-inputs"><div class="amounts">'+fields.map((f,i)=>'<div><label for="'+f+'">'+labels[i]+' ($)</label><input id="'+f+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="'+f+'-error"><span class="error" id="'+f+'-error"></span></div>').join('')+'</div><p class="note" id="difference" aria-live="polite"></p></div>',
     '<p>Pick what you want to clarify before authorizing work.</p><div id="choices"></div><p><a href="https://consumer.ftc.gov/articles/0211-auto-repair-basics">FTC guidance on questions to ask</a></p><p class="error" id="questions-error"></p>',
-    '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><p>Save replaces the fictional estimate on this browser.</p>'+button('save','Save demo estimate')+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a>'
+    '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><div id="save-controls"><p>Save replaces the fictional estimate on this browser.</p>'+button('save','Save demo estimate')+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a></div>'
   ]
   const sections=content.map((html,i)=>'<section class="panel" id="section'+i+'"><h2 tabindex="-1" id="heading'+i+'">'+titles[i]+'</h2>'+html+'</section>')
   const controls='<div class="actions">'+button('back','Back',true)+button('next','Next')+button('preview','View summary',true)+'</div>'
   root.innerHTML=guided?'<div class="guided">'+reference+'<p id="progress" class="steps" role="status"></p><div class="stepbar"><i id="bar"></i></div>'+sections.join('')+controls+'</div>':'<div class="workspace"><div>'+sections.slice(0,3).join('')+'</div><div>'+reference+sections[3]+'</div></div>'
+  root.insertAdjacentHTML('afterbegin','<label class="choice mode-switch"><input id="charge-mode" type="checkbox"> I only know the repair name or symptom</label>')
+  $('charge-mode').checked=lookup.get('mode')==='learn'
+  $('charge-mode').addEventListener('change',update)
+  const initial = item(lookup.get('repair'))
+  if (initial) $('repair').value=initial.id
+  $('clues').addEventListener('click',event=>{
+    const id=event.target.closest('button')?.dataset.repair
+    if (!id) return
+    $('repair').value=id
+    $('charge-mode').checked=true
+    $('repair').dispatchEvent(new Event('change'))
+    $('repair').focus()
+  })
   $('repair').addEventListener('change',()=>{error('repair','');error('questions','');chooseRepair()})
   fields.forEach(f=>$(f).addEventListener('input',()=>{error(f,'');error('quotedTotalCents','');update()}))
   $('choices').addEventListener('change',()=>{error('questions','');update()})
@@ -141,6 +164,7 @@ async function start(){
     if(!response.ok)throw new Error()
     catalog=await response.json()
     if(mode==='saved') saved()
+    else if(mode==='explore') renderExplorer(root,catalog,lookup)
     else workspace()
   } catch {root.innerHTML='<p role="alert">Repair information could not load.</p>'+button('retry','Retry');$('retry').onclick=start}
 }

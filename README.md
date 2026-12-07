@@ -8,3 +8,7 @@ Use Python 3: `python3 -m http.server 8214 --bind 127.0.0.1`. Open http://127.0.
 
 ## Structure
 HTML provides entry points. assets contains original vector artwork and shared CSS. data contains source-reviewed educational content. js/domain.js implements monetary and saved-record rules. js/app.js connects those rules to both presentations and the saved summary. GitHub Actions tests PRs, then tests and publishes public files from main. See SPEC.md and LEARNING.md for behavior and presentation notes.
+
+## Explore without an itemized quote
+
+Both layouts offer an education mode that leaves the existing itemized estimate workflow intact. Select a repair, choose a service clue or use the [car parts map](https://jit380.github.io/autoclarity/explore.html). Education mode explains cost components and helps prepare questions. Complete, reconciled estimates can still be saved and reopened. [Review 4 rationale and checks](https://jit380.github.io/autoclarity-research/improve.html)
