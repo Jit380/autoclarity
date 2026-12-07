@@ -1,12 +1,11 @@
+import {journeyLink} from './journey.js'
 import {costGuide} from './education.js'
 
-export async function renderExplorer(root, catalog, lookup) {
-  const response = await fetch('data/systems.json')
-  if (!response.ok) throw new Error('System catalog unavailable')
-  const {systems, scenarios} = await response.json()
-  const returnMode = lookup.get('from') === 'dashboard' ? 'dashboard' : 'guided'
+export function renderExplorer(root, catalog, {systems, scenarios}, lookup) {
+  const returnMode = lookup.get('from') === 'guided' ? 'guided' : 'dashboard'
   const scenarioMode = lookup.get('start') === 'symptom'
-  let viewpoint = 'side'
+  let viewpoint = lookup.get('view') === 'top' ? 'top' : 'side'
+  let activeScenario = scenarios.find(scenario => scenario.id === lookup.get('symptom'))
   let selected = catalogueEntry(lookup.get('system')) || systems[0]
 
   function catalogueEntry(id) {
@@ -66,6 +65,22 @@ export async function renderExplorer(root, catalog, lookup) {
     })
   }
 
+  function retainSelection() {
+    const url = new URL(location.href)
+    url.searchParams.set('system', selected.id)
+    url.searchParams.set('view', viewpoint)
+    if (activeScenario) url.searchParams.set('symptom', activeScenario.id)
+    history.replaceState(history.state, '', url)
+  }
+
+  function handoff(repairId) {
+    const selectedContext = {mode:'learn', repair:repairId, system:selected.id, symptom:activeScenario?.id, view:viewpoint}
+    const primaryLabel = returnMode === 'dashboard' ? 'Continue to estimate review' : 'Continue to guided review'
+    const other = returnMode === 'dashboard' ? 'guided' : 'dashboard'
+    return `<div class="actions"><a class="button" href="${journeyLink(returnMode,selectedContext)}">${primaryLabel}</a>
+      <a href="${journeyLink(other,selectedContext)}">${other === 'guided' ? 'Use guided steps' : 'Use dashboard'}</a></div>`
+  }
+
   function showSystem(system) {
     selected = system
     const index = systems.indexOf(system)
@@ -82,15 +97,19 @@ export async function renderExplorer(root, catalog, lookup) {
       <a class="source-link" href="${system.source}">Read the system reference</a>
       ${examples.length ? examples.map(repair => `<details class="repair-detail"${repair.price ? ' open' : ''}>
         <summary>${repair.label} · cost and quote details</summary>${costGuide(repair)}
-        <a class="button" href="${returnMode}.html?mode=learn&amp;repair=${repair.id}">Continue to ${returnMode === 'guided' ? 'guided review' : 'dashboard'}</a>
-      </details>`).join('') : '<p class="diagram-note">Ask which parts, labor and any diagnostic charges the quote covers.</p>'}`
+        ${handoff(repair.id)}
+      </details>`).join('') : '<p class="diagram-note">Ask which parts, labor and any diagnostic charges the quote covers.</p>'+handoff('system:'+system.id)}`
+    retainSelection()
   }
 
   function showScenario(scenario) {
+    activeScenario = scenario
     scenarioControls.forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.scenario === scenario.id)))
     root.querySelector('#symptom-response').innerHTML = `<p>${scenario.prepare}</p>
-      <div class="scenario-systems">${scenario.systems.map(id => `<button type="button" data-related="${id}">${catalogueEntry(id).title}</button>`).join('')}</div>`
+      <div class="scenario-systems">${scenario.systems.map(id => `<button type="button" data-related="${id}">${catalogueEntry(id).title}</button>`).join('')}</div>
+      <div class="actions"><a href="${journeyLink(returnMode,{mode:'learn',symptom:scenario.id})}">Review a quote with this symptom</a></div>`
+    showSystem(selected)
   }
 
   root.addEventListener('click', event => {
@@ -99,6 +118,7 @@ export async function renderExplorer(root, catalog, lookup) {
     if (button.dataset.view) {
       viewpoint = button.dataset.view
       drawView()
+      retainSelection()
     } else if (button.dataset.system) {
       showSystem(catalogueEntry(button.dataset.system))
       if (matchMedia('(max-width: 800px)').matches) details.querySelector('h2').focus()
@@ -111,6 +131,7 @@ export async function renderExplorer(root, catalog, lookup) {
   })
 
   drawView()
-  showSystem(selected)
+  if (activeScenario) showScenario(activeScenario)
+  else showSystem(selected)
   if (scenarioMode && location.hash) symptomGuide.scrollIntoView()
 }
