@@ -163,3 +163,4 @@ nav[aria-label="Review navigation"] { margin-bottom: 16px }
 .zip-search a { display:inline-block; margin-top:8px }
 .concern p { padding-left:30px }
 @media(max-width:420px){.vehicle-inputs { grid-template-columns:1fr 1fr }.vehicle-inputs div:last-child { grid-column:1/-1 }}
+#app[data-mode="dashboard"] .workspace > div { min-width: 0 }

@@ -212,6 +212,8 @@ try {
      await page.getByText('$26.00 above the published range.',{exact:true}).waitFor()
      assert.equal(await page.locator('#partsCents').isVisible(),false)
      await page.getByText('Compare written quotes and find alternatives',{exact:true}).click()
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+     await audit()
      await click('use-current-quote')
      await page.getByLabel('Quote 1 included work',{exact:true}).fill('Front pads, taxes included')
      await page.getByLabel('Quote 2 total',{exact:true}).fill('360')
