@@ -32,6 +32,7 @@ async function tabTo(selector,back=false){
 }
 const row = id => '[data-repair-id="'+id+'"]'
 async function chooseDashboard(id) {
+  await page.locator('#catalog-view').waitFor({state:'attached'})
   if (await page.locator('#catalog-view').isVisible()) await page.locator(row(id)).click()
 }
 async function openDecision() {
