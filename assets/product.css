@@ -210,3 +210,8 @@ summary { cursor: pointer; }
 .product-hero-content { padding-bottom: clamp(30px,5vw,66px) }
 .product-hero h1 em { text-shadow: 0 2px 2px #14181F, 0 0 14px #14181F }
 .reference summary { color: var(--link); }
+
+#local-zip, .local-quote > input { max-width: 14rem; }
+.local-quote { margin-top: 15px; }
+.local-quote .choice { align-items: flex-start; }
+.local-quote .choice input { flex-shrink: 0; }
