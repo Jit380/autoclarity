@@ -34,7 +34,7 @@ try {
  await test('homepage links reach both versions and saved estimate',async()=>{
    for(const mode of ['dashboard','guided','saved']){
      await visit('index.html')
-     await page.locator('nav a[href="'+mode+'.html"]').click()
+     await page.locator('header nav a[href="'+mode+'.html"]').click()
      await page.locator('#app .panel').first().waitFor()
    }
  })
@@ -69,8 +69,8 @@ try {
    })
    await test(mode+' refresh, cross-version exact retrieval and clear',async()=>{
      await page.reload()
-     await page.locator('nav a[href="'+(guided?'dashboard':'guided')+'.html"]').click()
-     await page.locator('nav a[href="saved.html"]').click()
+     await page.locator('header nav a[href="'+(guided?'dashboard':'guided')+'.html"]').click()
+     await page.locator('header nav a[href="saved.html"]').click()
      await page.locator('#clear').waitFor()
      assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),fixture)
      const txt=await page.locator('#app').innerText()
@@ -87,7 +87,7 @@ try {
      await tabTo('[value="labor-basis"]');await page.keyboard.press('Space')
      if(guided)await act('#next')
      await act('#save');await page.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('saved'))
-     await page.reload();await act('nav a[href="saved.html"]');await page.locator('#clear').waitFor();await act('#clear')
+     await page.reload();await act('header nav a[href="saved.html"]');await page.locator('#clear').waitFor();await act('#clear')
    })
    await test(mode+' viewport widths and automated accessibility',async()=>{
      await visit(mode+'.html');await page.locator('#repair').waitFor()
@@ -143,6 +143,58 @@ try {
      assert.equal(await page.inputValue('#repair'),'battery-replacement')
      assert.equal(await page.locator('#charge-mode').isChecked(),true)
    }
+ })
+ await test('connected dashboard and guided review preserve an incomplete quote through Back, reload and saved summary',async()=>{
+   for(const mode of ['dashboard','guided']){
+     await visit('explore.html?from='+mode)
+     await page.getByRole('button',{name:'Braking feels different',exact:true}).click()
+     await page.locator('#symptom-response').getByRole('button',{name:'Brakes',exact:true}).click()
+     await page.getByRole('link',{name:/Continue to/}).press('Enter')
+     assert.equal(await page.inputValue('#repair'),'brake-pad-replacement')
+     await page.getByText('From Vehicle Explorer · Brakes · Braking feels different').waitFor()
+     if(mode==='guided') await click('next')
+     assert.match(await page.locator('#charge-guide').innerText(), /335–\$394/)
+     await page.fill('#quotedTotalCents','310.00')
+     if (await page.locator('#known-charges').getAttribute('aria-expanded')==='false') await click('known-charges')
+     await page.fill('#feeCents','0')
+     if(mode==='guided') await click('next')
+     await page.check('[value="axle-scope"]')
+     if(mode==='guided'){
+       await click('back')
+       assert.equal(await page.inputValue('#quotedTotalCents'),'310.00')
+       await click('next'); await click('next')
+     }
+     assert.match(await page.locator('#summary').innerText(),/Unknown[\s\S]*\$0.00[\s\S]*\$310.00/)
+     await page.locator('#explore-return').click()
+     await page.getByRole('heading',{name:'Brakes',exact:true}).waitFor()
+     await page.getByRole('link',{name:/Continue to/}).click()
+     assert.equal(await page.inputValue('#quotedTotalCents'),'310.00')
+     assert.ok(await page.locator('[value="axle-scope"]').isChecked())
+     await click('save-partial')
+     await page.locator('#section3 a[href="saved.html"]').click()
+     await page.reload()
+     const record=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+     assert.deepEqual([record.systemId,record.symptomId,record.partsCents,record.laborCents,record.feeCents,record.quotedTotalCents],
+       ['brakes','braking',null,null,0,31000])
+     await page.getByText('Brakes · Braking feels different',{exact:true}).waitFor()
+     await page.getByRole('link',{name:'Open dashboard',exact:true}).click()
+     assert.equal(await page.inputValue('#quotedTotalCents'),'310')
+     assert.ok(await page.locator('[value="axle-scope"]').isChecked())
+     await page.locator('header nav a[href="saved.html"]').click()
+     await page.locator('#clear').click()
+   }
+ })
+ await test('system without a priced repair and symptom-only route reach education without guessing a repair',async()=>{
+   await visit('explore.html?system=steering')
+   await page.getByRole('link',{name:/Continue to estimate review/}).click()
+   assert.equal(await page.inputValue('#repair'),'system:steering')
+   assert.match(await page.locator('#meaning').innerText(),/steering-wheel/)
+   assert.equal(await page.locator('.price-context').count(),0)
+   await visit('explore.html?start=symptom')
+   await page.getByRole('button',{name:'A warning light came on',exact:true}).click()
+   await page.getByRole('link',{name:'Review a quote with this symptom'}).click()
+   assert.equal(await page.inputValue('#repair'),'symptom:warning')
+   assert.match(await page.locator('#meaning').innerText(),/exact symbol/)
  })
  await test('corrupt data, obsolete schema and blocked storage recovery',async()=>{
    for(const raw of ['{','{"schemaVersion":8}']){

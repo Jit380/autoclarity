@@ -137,3 +137,7 @@ input[type=checkbox] { accent-color: var(--blue); }
 
 #app > .symptom-section { margin: 18px 0 26px; padding-top: 16px; }
 .vehicle-console .symptom-section { margin-top: 24px; padding-top: 18px; }
+
+#charge-inputs.amounts:not([hidden]) { display: contents }
+.education-mode #save-partial { margin-top: 12px }
+nav[aria-label="Review navigation"] { margin-bottom: 16px }

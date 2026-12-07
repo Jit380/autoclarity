@@ -10,10 +10,17 @@ export function total(record) {
   return record.partsCents + record.laborCents + record.feeCents
 }
 export function validRecord(record, catalog) {
-  if (!record || record.schemaVersion !== 1 || Object.keys(record).length !== 7) return false
-  if (!fields.every(field => Number.isInteger(record[field]) && record[field] >= 0 && record[field] <= 999999999)) return false
+  if (!record) return false
+  const connected = record.schemaVersion === 2
+  if (connected) {
+    if (Object.keys(record).length !== 10 || !['itemized','learn'].includes(record.reviewMode)) return false
+    if (!['systemId','symptomId'].every(k => typeof record[k] === 'string' && /^[a-z-]*$/.test(record[k]))) return false
+  } else if (record.schemaVersion !== 1 || Object.keys(record).length !== 7) return false
+  const partial = connected && record.reviewMode === 'learn'
+  if (!fields.every(field => (partial && record[field] === null) ||
+      (Number.isInteger(record[field]) && record[field] >= 0 && record[field] <= 999999999))) return false
   const repair = catalog.repairs.find(item => item.id === record.repairId)
   const ids = record.questionIds
   return !!repair && Array.isArray(ids) && ids.length > 0 && ids.length === new Set(ids).size
-    && ids.every(id => repair.questions.includes(id)) && total(record) === record.quotedTotalCents
+    && ids.every(id => repair.questions.includes(id)) && (partial || total(record) === record.quotedTotalCents)
 }

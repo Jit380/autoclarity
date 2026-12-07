@@ -1,3 +1,4 @@
+import {addSystemRepairs, journeyLink, readDraft, saveDraft} from './journey.js'
 import { renderExplorer } from './explorer.js'
 import {costGuide, repairOptions} from './education.js'
 import {fields, labels, key, money, total, parseAmount, validRecord} from './domain.js'
@@ -8,6 +9,10 @@ const guided = mode === 'guided'
 const $ = id => document.getElementById(id)
 const titles = ['Understand the repair','Review the charges','Prepare your questions','Review your summary']
 let catalog
+let vehicle
+let context
+let draftIdentity
+let showKnownCharges = false
 let step = 0
 const lookup = new URLSearchParams(location.search)
 const item = id => catalog.repairs.find(repair => repair.id === id)
@@ -17,12 +22,31 @@ const button = (id,text,secondary=false) => '<button type="button" id="'+id+'" c
 const repair = () => item($('repair').value)
 const learning = () => $('charge-mode').checked
 function current() {
-  return {schemaVersion:1, repairId:$('repair').value, ...Object.fromEntries(fields.map(f=>[f,parseAmount($(f).value)])),
-    questionIds:[...$('choices').querySelectorAll('input:checked')].map(el=>el.value)}
+  const connected = learning() || context.system || context.symptom
+  return {
+    schemaVersion:connected ? 2 : 1,
+    ...(connected ? {reviewMode: learning() ? 'learn' : 'itemized', systemId: context.system?.id || '', symptomId: context.symptom?.id || ''} : {}),
+    repairId:$('repair').value,
+    ...Object.fromEntries(fields.map(field => [field,parseAmount($(field).value)])),
+    questionIds:[...$('choices').querySelectorAll('input:checked')].map(el=>el.value)
+  }
+}
+
+function remember() {
+  if (!draftIdentity) return
+  const record = current()
+  saveDraft(draftIdentity, { mode, step, repairId:record.repairId, learning:learning(),
+    showKnownCharges, questionIds:record.questionIds, amounts:fields.map(field => $(field).value) })
+}
+
+function journeyContext(record) {
+  const system = vehicle.systems.find(item => item.id === record.systemId)
+  const symptom = vehicle.scenarios.find(item => item.id === record.symptomId)
+  return [system?.title, symptom?.title].filter(Boolean).join(' · ')
 }
 function reconcile(r) {
-  if ($('charge-mode')?.checked) return 'Comparison is paused. Ask the shop for an itemized quote, then switch back to compare amounts.'
-  if (fields.some(f=>r[f]===null)) return 'Enter all four amounts to compare your figures.'
+  if (r.reviewMode === 'learn') return 'Comparison pending. Ask your mechanic for a written breakdown.'
+  if (fields.some(f=>r[f]===null)) return 'Enter all four amounts to compare your figures. Leave an unknown amount blank and use $0 only for a confirmed zero charge.'
   const difference = total(r)-r.quotedTotalCents
   if (!difference) return 'Charges match the quoted total.'
   return money(Math.abs(difference))+' '+(difference<0?'below':'above')+' the quote. Check for a missing charge or entry error.'
@@ -30,11 +54,16 @@ function reconcile(r) {
 function summary(r) {
   const rep=item(r.repairId)
   const ready=fields.slice(0,3).every(f=>r[f]!==null)
-  const incomplete = $('charge-mode')?.checked
-  return '<h3>'+(rep?.label || 'Choose a repair')+'</h3><p>'+(rep?.meaning || 'Your explanation will appear here.')+'</p>'+
-    (incomplete?'<p>Education summary. Comparison and saving become available once you have a complete quote.</p>':list([...fields.map((f,i)=>[labels[i],r[f]===null?'—':money(r[f])]),['Entered total',ready?money(total(r)):'—']]))+
-    '<p class="note">'+(incomplete?'Ask the shop to explain the parts, labor and any separate charges.':reconcile(r))+'</p><h3>Questions for the mechanic</h3>'+
+  const incomplete = r.reviewMode === 'learn'
+  const value = amount => amount === null ? 'Unknown' : money(amount)
+  const origin = journeyContext(r)
+  return '<h3>'+(rep?.label || 'Choose a repair')+'</h3>'+ (origin ? '<p class="muted">'+origin+'</p>' : '') +
+    '<p>'+(rep?.meaning || 'Your explanation will appear here.')+'</p>'+
+    (incomplete ? '<p><strong>Education summary</strong> · An unknown charge stays blank. Enter $0 only when the mechanic confirms there is no charge.</p>' : '') +
+    list([...fields.map((f,i)=>[labels[i],value(r[f])]),...(!incomplete ? [['Entered total',ready?money(total(r)):'Unknown']] : [])])+
+    '<p class="note">'+reconcile(r)+'</p><h3>Questions for the mechanic</h3>'+
     (r.questionIds.length?'<ul>'+r.questionIds.map(id=>'<li>'+catalog.questions[id]+'</li>').join('')+'</ul>':'<p>Choose at least one question.</p>')
+
 }
 function update() {
   const r=current()
@@ -42,15 +71,30 @@ function update() {
   $('difference').textContent=reconcile(r)
   $('notice').textContent=''
   root.classList.toggle('education-mode',learning())
-  $('charge-inputs').hidden=learning()
+  $('charge-inputs').hidden=learning() && !showKnownCharges
+  $('known-charges').hidden=!learning()
+  $('known-charges').setAttribute('aria-expanded',String(showKnownCharges))
+  $('known-charges').textContent=showKnownCharges?'Hide individual charges':'I know some individual charges'
   $('charge-guide').hidden=!learning()
   $('charge-guide').innerHTML=costGuide(repair())
   $('save-controls').hidden=learning()
+  $('save-partial').hidden=!learning()
+  const params = {from:mode, system:context.system?.id || vehicle.systems.find(system=>system.repairs.includes(r.repairId))?.id,
+    symptom:context.symptom?.id, view:lookup.get('view')==='top'?'top':null}
+  $('explore-return').href=journeyLink('explore',params).replaceAll('&amp;','&')
+  const alternate = $('alternate-review')
+  alternate.hidden=!draftIdentity
+  alternate.href=journeyLink(guided?'dashboard':'guided',{
+    mode:learning()?'learn':null, repair:lookup.get('repair') || (context.symptom?'symptom:'+context.symptom.id:r.repairId),
+    system:context.system?.id, symptom:context.symptom?.id, view:params.view
+  }).replaceAll('&amp;','&')
+  remember()
 }
-function chooseRepair() {
+function chooseRepair(checked=[]) {
   const rep=repair()
   $('meaning').innerHTML=rep?'<p>'+rep.meaning+'</p><a href="'+rep.source+'">Read the educational source</a>':'<p>Select the wording that matches the demo quote.</p>'
   $('choices').innerHTML=rep?rep.questions.map(id=>'<label class="choice"><input type="checkbox" aria-describedby="questions-error" value="'+id+'">'+catalog.questions[id]+'</label>').join(''):'Choose a repair to see relevant questions.'
+  $('choices').querySelectorAll('input').forEach(input=>{input.checked=checked.includes(input.value)})
   update()
 }
 function move(index,focus=true) {
@@ -64,6 +108,7 @@ function move(index,focus=true) {
     $('preview').hidden=index===3
   }
   if (focus) $('heading'+index).focus()
+  remember()
 }
 function error(id, message) {
   $(id+'-error').textContent=message
@@ -87,6 +132,13 @@ function validate(index) {
       target=$('quotedTotalCents')
     }
   }
+  if (index===1 && learning()) {
+    for (const field of showKnownCharges ? fields : ['quotedTotalCents']) {
+      const invalid = $(field).value.trim() && r[field] === null
+      error(field,invalid ? 'Enter a valid amount or leave it blank.' : '')
+      if (invalid && !target) target=$(field)
+    }
+  }
   if (index===2) {
     error('questions',r.questionIds.length?'':'Choose at least one question.')
     if (!r.questionIds.length) target=$('choices').querySelector('input') || $('heading2')
@@ -99,19 +151,45 @@ function validate(index) {
   return true
 }
 function workspace() {
+  const amountField = (field,i) => '<div><label for="'+field+'">'+labels[i]+' ($)</label><input id="'+field+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="'+field+'-error"><span class="error" id="'+field+'-error"></span></div>'
   const content=[
-    '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error">'+repairOptions(catalog)+'</select><span id="repair-error" class="error"></span><div id="meaning"></div><details class="incident-picker"><summary>Start with a symptom or service clue</summary><p>Choose an example to learn about a related part. A symptom can have several causes.</p><div id="clues">'+catalog.repairs.map(r=>'<button type="button" class="secondary" data-repair="'+r.id+'">'+r.clue+'</button>').join('')+'</div></details><p><a href="explore.html?from='+mode+'">Explore parts on the car diagram</a></p>',
-    '<div id="charge-guide" hidden></div><div id="charge-inputs"><div class="amounts">'+fields.map((f,i)=>'<div><label for="'+f+'">'+labels[i]+' ($)</label><input id="'+f+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="'+f+'-error"><span class="error" id="'+f+'-error"></span></div>').join('')+'</div><p class="note" id="difference" aria-live="polite"></p></div>',
+    '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error">'+repairOptions(catalog)+'</select><span id="repair-error" class="error"></span><div id="meaning"></div><details class="incident-picker"><summary>Start with a symptom or service clue</summary><p>Choose an example to learn about a related part. A symptom can have several causes.</p><div id="clues">'+catalog.repairs.filter(r=>r.clue).map(r=>'<button type="button" class="secondary" data-repair="'+r.id+'">'+r.clue+'</button>').join('')+'</div></details>',
+    '<div id="charge-guide" hidden></div><p><button type="button" class="secondary" id="known-charges" aria-controls="charge-inputs" hidden></button></p><div class="amounts"><div id="charge-inputs" class="amounts">'+fields.slice(0,3).map(amountField).join('')+'</div>'+amountField(fields[3],3)+'</div><p class="note" id="difference" aria-live="polite"></p>',
     '<p>Pick what you want to clarify before authorizing work.</p><div id="choices"></div><p><a href="https://consumer.ftc.gov/articles/0211-auto-repair-basics">FTC guidance on questions to ask</a></p><p class="error" id="questions-error"></p>',
-    '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><div id="save-controls"><p>Save replaces the fictional estimate on this browser.</p>'+button('save','Save demo estimate')+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a></div>'
+    '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><div id="save-controls"><p>Save replaces the fictional estimate on this browser.</p>'+button('save','Save demo estimate')+'</div>'+button('save-partial','Save quote summary')+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a>'
   ]
   const sections=content.map((html,i)=>'<section class="panel" id="section'+i+'"><h2 tabindex="-1" id="heading'+i+'">'+titles[i]+'</h2>'+html+'</section>')
   const controls='<div class="actions">'+button('back','Back',true)+button('next','Next')+button('preview','View summary',true)+'</div>'
   root.innerHTML=guided?'<div class="guided">'+reference+'<p id="progress" class="steps" role="status"></p><div class="stepbar"><i id="bar"></i></div>'+sections.join('')+controls+'</div>':'<div class="workspace"><div>'+sections.slice(0,3).join('')+'</div><div>'+reference+sections[3]+'</div></div>'
-  root.insertAdjacentHTML('afterbegin','<label class="choice mode-switch"><input id="charge-mode" type="checkbox"> I only know the repair name or symptom</label>')
-  $('charge-mode').checked=lookup.get('mode')==='learn'
+  root.insertAdjacentHTML('afterbegin',`<nav class="source-links" aria-label="Review navigation">
+    <a id="explore-return" href="explore.html">Back to vehicle explorer</a>
+    <a id="alternate-review" href="${guided?'dashboard':'guided'}.html">${guided?'Switch to dashboard':'Switch to guided review'}</a>
+    <a href="saved.html">View saved summary</a>
+  </nav><label class="choice mode-switch"><input id="charge-mode" type="checkbox"> I only know the repair name or symptom</label>`)
+  const incoming = item(lookup.get('repair'))?.id || (context.symptom ? 'symptom:'+context.symptom.id : '')
+  draftIdentity = incoming || context.system || context.symptom
+    ? [incoming,context.system?.id,context.symptom?.id].join('|') : ''
+  let draft = draftIdentity && readDraft(draftIdentity)
+  if (lookup.get('resume')==='1') {
+    const savedRecord = readSaved()
+    if (savedRecord?.repairId === incoming && savedRecord.schemaVersion === 2) {
+      draft = {repairId:incoming, learning:savedRecord.reviewMode==='learn',
+        amounts:fields.map(field=>savedRecord[field]===null?'':String(savedRecord[field]/100)),
+        showKnownCharges:fields.slice(0,3).some(field=>savedRecord[field]!==null),questionIds:savedRecord.questionIds}
+    }
+  }
+  showKnownCharges=draft?.showKnownCharges===true
+  $('known-charges').onclick=()=>{showKnownCharges=!showKnownCharges;update()}
+  $('charge-mode').checked=draft ? draft.learning === true : lookup.get('mode')==='learn'
+  if (draft?.amounts?.length===fields.length) fields.forEach((field,i)=>{$(field).value=draft.amounts[i]})
+  if (context.system || context.symptom) {
+    const heading = document.createElement('p')
+    heading.className = 'note'
+    heading.textContent = 'From Vehicle Explorer · ' + [context.system?.title,context.symptom?.title].filter(Boolean).join(' · ')
+    root.prepend(heading)
+  }
   $('charge-mode').addEventListener('change',update)
-  const initial = item(lookup.get('repair'))
+  const initial = item(draft?.repairId || incoming)
   if (initial) $('repair').value=initial.id
   $('clues').addEventListener('click',event=>{
     const id=event.target.closest('button')?.dataset.repair
@@ -130,16 +208,25 @@ function workspace() {
     $('preview').onclick=()=>move(3)
   }
   for(let i=0;i<3;i++) $('edit'+i).onclick=()=>move(i)
-  $('save').onclick=()=>{
+  $('save').onclick=$('save-partial').onclick=()=>{
     for(let i=0;i<3;i++) if(!validate(i)) return
     const record=current()
     if (!validRecord(record,catalog)) return
     try {localStorage.setItem(key,JSON.stringify(record));$('notice').textContent='Demo estimate saved on this browser.'}
     catch {$('notice').textContent='Saving is unavailable. Your summary is still visible here.'}
   }
-  chooseRepair()
-  move(0,false)
+  chooseRepair(Array.isArray(draft?.questionIds) ? draft.questionIds : [])
+  move(guided && draft?.mode===mode && Number.isInteger(draft.step) && draft.step>=0 && draft.step<=3 ? draft.step : 0,false)
 }
+function readSaved() {
+  try {
+    const record=JSON.parse(localStorage.getItem(key))
+    return validRecord(record,catalog) ? record : null
+  } catch {
+    return null
+  }
+}
+
 function saved(message='') {
   let record,problem
   try {
@@ -150,9 +237,12 @@ function saved(message='') {
     }
   } catch {problem='The saved demo could not be read. Clear it to start again.'}
   const hasRecord=record && !problem
+  const resume = hasRecord && record.schemaVersion===2
+    ? {resume:'1',repair:record.repairId,system:record.systemId,symptom:record.symptomId,mode:record.reviewMode} : {}
   root.innerHTML='<section class="panel prose"><p role="status" id="saved-status">'+message+'</p>'+
     (problem?'<h2>Saved demo unavailable</h2><p>'+problem+'</p>':hasRecord?summary(record):'<h2>No saved estimate yet</h2><p>Review a fictional quote and choose Save demo estimate to find it here after refreshing.</p>')+
-    '<div class="actions"><a class="button" href="dashboard.html">Open dashboard</a><a class="secondary" href="guided.html">Open guided review</a>'+
+    '<div class="actions"><a class="button" href="'+journeyLink('dashboard',resume)+'">Open dashboard</a><a class="secondary" href="'+journeyLink('guided',resume)+'">Open guided review</a>'+
+    (hasRecord?'<a href="'+journeyLink('explore',{system:record.systemId,symptom:record.symptomId})+'">Back to vehicle explorer</a>':'')+
     (hasRecord||problem?button('clear','Clear saved estimate',true):'')+'</div></section>'
   if($('clear'))$('clear').onclick=()=>{
     try {localStorage.removeItem(key);saved('Saved estimate cleared.');root.querySelector('a').focus()}
@@ -161,11 +251,17 @@ function saved(message='') {
 }
 async function start(){
   try {
-    const response=await fetch('data/repairs.json')
-    if(!response.ok)throw new Error()
-    catalog=await response.json()
+    const [repairsResponse,vehicleResponse]=await Promise.all([fetch('data/repairs.json'),fetch('data/systems.json')])
+    if(!repairsResponse.ok || !vehicleResponse.ok)throw new Error()
+    catalog=await repairsResponse.json()
+    vehicle=await vehicleResponse.json()
+    addSystemRepairs(catalog,vehicle)
+    context={
+      system:vehicle.systems.find(system=>system.id===lookup.get('system')),
+      symptom:vehicle.scenarios.find(scenario=>scenario.id===lookup.get('symptom'))
+    }
     if(mode==='saved') saved()
-    else if(mode==='explore') await renderExplorer(root,catalog,lookup)
+    else if(mode==='explore') renderExplorer(root,catalog,vehicle,lookup)
     else workspace()
   } catch {root.innerHTML='<p role="alert">Repair information could not load.</p>'+button('retry','Retry');$('retry').onclick=start}
 }

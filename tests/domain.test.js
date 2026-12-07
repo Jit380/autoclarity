@@ -14,3 +14,11 @@ test('FTC prompts are valid for both repairs',()=>{
     assert.ok(validRecord({...fixture,repairId:repair.id,questionIds:['approval-limit','diagnostic-charge']},catalog))
   }
 })
+
+test('quote-only record keeps unknown amounts distinct from confirmed zero',()=>{
+  const record={...fixture,schemaVersion:2,reviewMode:'learn',systemId:'air',symptomId:'maintenance',
+    partsCents:null,laborCents:null,feeCents:0}
+  assert.ok(validRecord(record,catalog))
+  assert.equal(validRecord({...record,reviewMode:'itemized'},catalog),false)
+  assert.equal(validRecord({...record,quotedTotalCents:-1},catalog),false)
+})
