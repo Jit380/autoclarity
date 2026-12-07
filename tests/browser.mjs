@@ -1,0 +1,119 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {mkdir} from 'node:fs/promises'
+import {key,fields} from '../js/domain.js'
+const require=createRequire(import.meta.url)
+const base=(process.env.BASE_URL || 'http://127.0.0.1:8214/').replace(/\/?$/,'/')
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH, args:['--no-sandbox','--disable-dev-shm-usage']})
+const context=await browser.newContext({viewport:{width:1280,height:900}})
+const page=await context.newPage()
+const failures=[]
+page.on('pageerror',e=>failures.push(e.message))
+page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)failures.push(r.url()+' '+r.status())})
+const test=async(name,fn)=>{await fn();console.log('PASS '+name)}
+const click=async id=>page.locator('#'+id).click()
+const snap=process.env.SCREEN_DIR
+if(snap) await mkdir(snap,{recursive:true})
+const fixture={schemaVersion:1,repairId:'cabin-air-filter-replacement',partsCents:4800,laborCents:10800,feeCents:800,quotedTotalCents:16400,questionIds:['labor-basis']}
+async function visit(file){await page.goto(base+file);await page.locator('#app').first().count()}
+async function audit(){
+ await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
+ const issues=await page.evaluate(async()=> (await window.axe.run()).violations.map(v=>v.id+': '+v.nodes.map(n=>n.target).join(',')))
+ assert.deepEqual(issues,[])
+}
+async function tabTo(selector,back=false){
+ const target=page.locator(selector).first()
+ for(let i=0;i<80;i++){
+   if(await target.evaluate(el=>el===document.activeElement))return
+   await page.keyboard.press(back?'Shift+Tab':'Tab')
+ }
+ throw new Error('Keyboard route unreachable: '+selector)
+}
+try {
+ await test('homepage links reach both versions and saved estimate',async()=>{
+   for(const mode of ['dashboard','guided','saved']){
+     await visit('index.html')
+     await page.locator('nav a[href="'+mode+'.html"]').click()
+     await page.locator('#app .panel').first().waitFor()
+   }
+ })
+ for(const mode of ['dashboard','guided']){
+   const guided=mode==='guided'
+   await visit(mode+'.html')
+   await test(mode+' error identification, repair education, cost correction and selected questions',async()=>{
+     await click(guided?'next':'save')
+     assert.match(await page.locator('#repair-error').innerText(),/Choose/)
+     await page.selectOption('#repair',fixture.repairId)
+     assert.match(await page.locator('#meaning').innerText(),/dust/)
+     if(snap)await page.screenshot({path:snap+'/'+mode+'.png'})
+     if(guided){await click('next');await click('back');assert.equal(await page.inputValue('#repair'),fixture.repairId);await click('next')}
+     for(const [i,v] of ['48','108','0','164'].entries())await page.fill('#'+fields[i],v)
+     assert.match(await page.locator('#difference').innerText(),/8.00 below/)
+     await page.fill('#partsCents','1.999')
+     await click(guided?'next':'save')
+     assert.equal(await page.locator('#partsCents').getAttribute('aria-invalid'),'true')
+     await page.fill('#partsCents','48')
+     await page.fill('#feeCents','8')
+     assert.match(await page.locator('#difference').innerText(),/match/)
+     if(guided)await click('next')
+     await click(guided?'next':'save')
+     assert.match(await page.locator('#questions-error').innerText(),/Choose/)
+     await page.check('[value="labor-basis"]')
+     if(guided)await click('next')
+     await click('edit1')
+     assert.equal(await page.inputValue('#laborCents'),'108')
+     if(guided){await click('next');await click('next')}
+     await click('save')
+     assert.match(await page.locator('#notice').innerText(),/saved/)
+   })
+   await test(mode+' refresh, cross-version exact retrieval and clear',async()=>{
+     await page.reload()
+     await page.locator('nav a[href="'+(guided?'dashboard':'guided')+'.html"]').click()
+     await page.locator('nav a[href="saved.html"]').click()
+     await page.locator('#clear').waitFor()
+     assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),fixture)
+     const txt=await page.locator('#app').innerText()
+     for(const value of ['Cabin air filter replacement','$48.00','$108.00','$8.00','$164.00','How did you calculate the labor charge?'])assert.ok(txt.includes(value),value)
+     await click('clear');await page.reload();await page.getByText('No saved estimate yet').waitFor()
+   })
+   await test(mode+' keyboard-only journey, reverse focus, save and retrieval',async()=>{
+     await visit(mode+'.html');await tabTo('#repair');await page.keyboard.press('ArrowDown')
+     const act=async(selector)=>{await tabTo(selector);await page.keyboard.press('Enter')}
+     if(guided)await act('#next')
+     for(const [i,v] of ['48','108','8','164'].entries()){await tabTo('#'+fields[i]);await page.keyboard.type(v)}
+     await tabTo('#feeCents',true);await tabTo('#quotedTotalCents')
+     if(guided)await act('#next')
+     await tabTo('[value="labor-basis"]');await page.keyboard.press('Space')
+     if(guided)await act('#next')
+     await act('#save');await page.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('saved'))
+     await page.reload();await act('nav a[href="saved.html"]');await page.locator('#clear').waitFor();await act('#clear')
+   })
+   await test(mode+' viewport widths and automated accessibility',async()=>{
+     await visit(mode+'.html');await page.locator('#repair').waitFor()
+     for(const width of [320,375,768,1280]){
+       await page.setViewportSize({width,height:850})
+       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width))
+     }
+     await audit()
+   })
+ }
+ await test('corrupt data, obsolete schema and blocked storage recovery',async()=>{
+   for(const raw of ['{','{"schemaVersion":8}']){
+     await page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,raw]);await visit('saved.html')
+     await page.getByText('Saved demo unavailable').waitFor();await click('clear')
+   }
+   await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw Error('Disabled')}})})
+   await visit('saved.html');await page.getByText('Saved demo unavailable').waitFor();await click('clear')
+   assert.match(await page.locator('#saved-status').innerText(),/failed/)
+ })
+ await test('catalog recovery and second repair',async()=>{
+   await page.route('**/data/repairs.json',r=>r.abort())
+   await visit('dashboard.html');await page.locator('#retry').waitFor()
+   await page.unroute('**/data/repairs.json');await click('retry')
+   await page.selectOption('#repair','wiper-blade-replacement')
+   assert.match(await page.locator('#meaning').innerText(),/windshield/)
+   await page.locator('[value="coverage"]').waitFor()
+ })
+ assert.deepEqual(failures,[])
+}finally{await browser.close()}

@@ -1,0 +1,7 @@
+{
+  "repairs": [
+    {"id":"cabin-air-filter-replacement","label":"Cabin air filter replacement","meaning":"The shop proposes swapping the filter that catches dust and pollen before air reaches the passenger compartment.","source":"https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist","reviewed":"2026-12-06","review":"AI-assisted source check against AAA’s cabin filter description","questions":["labor-basis","part","evidence","warranty"]},
+    {"id":"wiper-blade-replacement","label":"Wiper blade replacement","meaning":"The shop proposes replacing the blades that sweep water from the windshield so you can see through the glass.","source":"https://www.minneapolis.aaa.com/magazine/safety/car-care-checklist","reviewed":"2026-12-06","review":"AI-assisted source check against AAA’s windshield clearing description","questions":["labor-basis","coverage","evidence","warranty"]}
+  ],
+  "questions":{"labor-basis":"How did you calculate the labor charge?","part":"Which replacement filter is included?","coverage":"Which wiper blades are included?","evidence":"What did you observe during the inspection?","warranty":"What does the warranty cover?"}
+}
