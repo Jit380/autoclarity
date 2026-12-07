@@ -37,7 +37,7 @@ export function renderExplorer(root, catalog, {systems, scenarios}, lookup) {
     <p class="visually-hidden" id="system-status" role="status"></p>
     <section class="symptom-section" id="symptom-guide">
       <h2>What did you notice?</h2>
-      <p>Pick a clue to see which systems a shop might check and what information to share. Several issues can cause the same symptom.</p>
+      <p>Choose a symptom to explore possible systems. A symptom can have several causes.</p>
       <div class="symptom-grid">${scenarios.map(scenario => `<button type="button" data-scenario="${scenario.id}" aria-pressed="false">${scenario.title}</button>`).join('')}</div>
       <div class="symptom-response" id="symptom-response" aria-live="polite"></div>
     </section>`
@@ -88,17 +88,25 @@ export function renderExplorer(root, catalog, {systems, scenarios}, lookup) {
     status.textContent = `${system.title} details updated.`
     const examples = system.repairs.map(id => catalog.repairs.find(repair => repair.id === id)).filter(Boolean)
     details.innerHTML = `
-      <span class="system-number">System ${String(index+1).padStart(2,'0')} / ${systems.length}</span>
       <h2 id="part-title" tabindex="-1">${system.title}</h2>
       <p class="system-purpose">${system.purpose}</p>
-      <h3>What you might notice</h3><p>${system.clues}</p>
-      <h3>${system.service}</h3><p>${system.work}</p>
-      <blockquote><strong>Ask the mechanic</strong><br>${system.ask}</blockquote>
-      <a class="source-link" href="${system.source}">Read the system reference</a>
-      ${examples.length ? examples.map(repair => `<details class="repair-detail"${repair.price ? ' open' : ''}>
-        <summary>${repair.label} · cost and quote details</summary>${costGuide(repair)}
-        ${handoff(repair.id)}
-      </details>`).join('') : '<p class="diagram-note">Ask which parts, labor and any diagnostic charges the quote covers.</p>'+handoff('system:'+system.id)}`
+      <details class="repair-detail system-context">
+        <summary>What to notice and ask</summary>
+        <p>${system.clues}</p>
+        <h3>${system.service}</h3><p>${system.work}</p>
+        <p><strong>Ask</strong> · ${system.ask}</p>
+        <a class="source-link" href="${system.source}">System source</a>
+      </details>
+      <h3 class="related-title">Related services</h3>
+      ${examples.length ? examples.map((repair,i) => `<div class="service-row">
+        <details class="repair-detail">
+          <summary><span>${repair.label}</span>${repair.price ? `<strong class="service-price">$${repair.price.range[0].toLocaleString('en-US')}–$${repair.price.range[1].toLocaleString('en-US')}</strong>` : ''}</summary>
+          ${costGuide(repair)}
+          ${i ? handoff(repair.id) : ''}
+        </details>
+        ${i===0 ? handoff(repair.id) : ''}
+      </div>`).join('') : handoff('system:'+system.id)}
+      ${examples.some(repair=>repair.price) ? '<p class="diagram-note">Published U.S. ranges. Vehicle, location and fees can change the total.</p>' : ''}`
     retainSelection()
   }
 

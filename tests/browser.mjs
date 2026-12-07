@@ -109,6 +109,7 @@ try {
      assert.equal(await page.inputValue('#repair'),'brake-pad-replacement')
      assert.equal(await page.locator('#charge-mode').isChecked(),true)
      if(mode==='guided') await click('next')
+     await page.locator('#charge-guide > summary').click()
      await page.getByText('A set of brake pads for the quoted axle').waitFor()
      assert.equal(await page.locator('#partsCents').isVisible(),false)
      await page.uncheck('#charge-mode')
@@ -131,6 +132,7 @@ try {
      await page.setViewportSize({width:320,height:850})
      await page.getByRole('button',{name:'5. Battery & electrical',exact:true}).press('Enter')
      await page.getByRole('heading',{name:'Battery & electrical',exact:true}).waitFor()
+     await page.locator('.service-row .repair-detail > summary').first().click()
      await page.getByText('Replacement 12-volt battery',{exact:false}).waitFor()
      assert.match(await page.locator('.price-context').first().innerText(), /456–\$493/)
      await page.getByRole('button',{name:'Overhead',exact:true}).click()
@@ -190,7 +192,7 @@ try {
  })
  await test('system without a priced repair and symptom-only route reach education without guessing a repair',async()=>{
    await visit('explore.html?system=tires')
-   await page.locator('.repair-detail summary').click()
+   await page.locator('.service-row .repair-detail summary').click()
    await page.getByRole('link',{name:/Continue to estimate review/}).click()
    assert.equal(await page.inputValue('#repair'),'tire-replacement')
    assert.match(await page.locator('#meaning').innerText(),/contact|connect/)
@@ -205,6 +207,7 @@ try {
    for(const mode of ['dashboard','guided']){
      await visit(mode+'.html?mode=learn&repair=brake-pad-replacement')
      if(mode==='guided') await click('next')
+     await page.locator('.vehicle-picker > summary').click()
      await page.selectOption('#vehicle-year','2020')
      await page.selectOption('#vehicle-make','Toyota')
      await page.selectOption('#vehicle-model','Camry')

@@ -19,7 +19,7 @@ let step = 0
 const lookup = new URLSearchParams(location.search)
 const item = id => catalog.repairs.find(repair => repair.id === id)
 const list = rows => '<dl>' + rows.map(([name,value]) => '<dt>'+name+'</dt><dd>'+value+'</dd>').join('') + '</dl>'
-const reference = '<aside class="reference"><small>Fictional reference quote · Shop A</small><h2>Cabin air filter replacement</h2>'+list(labels.map((label,i)=>[label,['$48','$108','$8','$164'][i]]))+'<p>The $8 fee is a fictional amount for this exercise.</p></aside>'
+const reference = '<details class="reference"><summary>Demo quote · $164</summary><h3>Cabin air filter replacement</h3>'+list(labels.map((label,i)=>[label,['$48','$108','$8','$164'][i]]))+'<p>The $8 fee is a fictional amount for this exercise.</p></details>'
 const button = (id,text,secondary=false) => '<button type="button" id="'+id+'" class="'+(secondary?'secondary':'')+'">'+text+'</button>'
 const repair = () => item($('repair').value)
 const learning = () => $('charge-mode').checked
@@ -52,7 +52,7 @@ function journeyContext(record) {
   return [system?.title, symptom?.title].filter(Boolean).join(' · ')
 }
 function reconcile(r) {
-  if (r.reviewMode === 'learn') return 'Itemized reconciliation pending. Ask your mechanic for a written breakdown.'
+  if (r.reviewMode === 'learn') return 'Ask for a written breakdown to reconcile charges.'
   if (fields.some(f=>r[f]===null)) return 'Enter all four amounts to compare your figures. Leave an unknown amount blank and use $0 only for a confirmed zero charge.'
   const difference = total(r)-r.quotedTotalCents
   if (!difference) return 'Charges match the quoted total.'
@@ -86,7 +86,7 @@ function update() {
   $('known-charges').textContent=showKnownCharges?'Hide itemized calculator':'Advanced · Itemized calculator'
   $('charge-guide').hidden=!learning()
   $('save-partial').hidden=false
-  $('charge-guide').innerHTML=costGuide(repair(),false)
+  $('charge-guide').querySelector('div').innerHTML=costGuide(repair(),false)
   $('save-controls').hidden=learning()
   const params = {from:mode, system:context.system?.id || vehicle.systems.find(system=>system.repairs.includes(r.repairId))?.id,
     symptom:context.symptom?.id, view:lookup.get('view')==='top'?'top':null}
@@ -102,7 +102,7 @@ function update() {
 function chooseRepair(checked=[]) {
   const rep=repair()
   $('meaning').innerHTML=rep?'<p>'+rep.meaning+'</p><a href="'+rep.source+'">Read the educational source</a>':'<p>Select the wording that matches the demo quote.</p>'
-  $('choices').innerHTML=rep?rep.questions.map(id=>'<label class="choice"><input type="checkbox" aria-describedby="questions-error" value="'+id+'">'+catalog.questions[id]+'</label>').join(''):'Choose a repair to see relevant questions.'
+  $('choices').innerHTML=rep?rep.questions.map(id=>'<label class="choice"><input type="checkbox" aria-describedby="questions-error" value="'+id+'">'+catalog.questions[id]+'</label>').join(''):'Choose a repair to see questions.'
   $('choices').querySelectorAll('input').forEach(input=>{input.checked=checked.includes(input.value)})
   update()
 }
@@ -165,9 +165,9 @@ function validate(index, allowPartial=false) {
 function workspace() {
   const amountField = (field,i) => '<div><label for="'+field+'">'+labels[i]+' ($)</label><input id="'+field+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="'+field+'-error"><span class="error" id="'+field+'-error"></span></div>'
   const content=[
-    '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error">'+repairOptions(catalog)+'</select><span id="repair-error" class="error"></span><div id="meaning"></div><details class="incident-picker"><summary>Start with a symptom or service clue</summary><p>Choose an example to learn about a related part. A symptom can have several causes.</p><div id="clues">'+catalog.repairs.filter(r=>r.clue).map(r=>'<button type="button" class="secondary" data-repair="'+r.id+'">'+r.clue+'</button>').join('')+'</div></details>',
-    '<div id="pricing"></div><div id="charge-guide" hidden></div><p><button type="button" class="secondary" id="known-charges" aria-controls="charge-inputs"></button></p><div class="amounts"><div id="charge-inputs" class="amounts">'+fields.slice(0,3).map(amountField).join('')+'</div>'+amountField(fields[3],3)+'</div><p class="note" id="difference" aria-live="polite"></p>',
-    '<p>Pick what you want to clarify before authorizing work.</p><div id="choices"></div><p><a href="https://consumer.ftc.gov/articles/0211-auto-repair-basics">FTC guidance on questions to ask</a></p><p class="error" id="questions-error"></p>',
+    '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error">'+repairOptions(catalog)+'</select><span id="repair-error" class="error"></span><div id="meaning"></div><details class="incident-picker"><summary>Start with a symptom or service clue</summary><p>A symptom can have several causes.</p><div id="clues">'+catalog.repairs.filter(r=>r.clue).map(r=>'<button type="button" class="secondary" data-repair="'+r.id+'">'+r.clue+'</button>').join('')+'</div></details>',
+    '<div id="pricing"></div><details id="charge-guide" hidden><summary>What this quote may include</summary><div></div></details><p><button type="button" class="secondary" id="known-charges" aria-controls="charge-inputs"></button></p><div class="amounts"><div id="charge-inputs" class="amounts">'+fields.slice(0,3).map(amountField).join('')+'</div>'+amountField(fields[3],3)+'</div><p class="note" id="difference" aria-live="polite"></p>',
+    '<p>Choose questions for your mechanic.</p><div id="choices"></div><p><a href="https://consumer.ftc.gov/articles/0211-auto-repair-basics">FTC guidance on questions to ask</a></p><p class="error" id="questions-error"></p>',
     '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><div id="save-controls"><p>Saving replaces the review stored on this browser.</p>'+button('save','Save demo estimate')+'</div>'+button('save-partial','Save quote summary')+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a>'
   ]
   const sections=content.map((html,i)=>'<section class="panel" id="section'+i+'"><h2 tabindex="-1" id="heading'+i+'">'+titles[i]+'</h2>'+html+'</section>')
@@ -177,7 +177,7 @@ function workspace() {
     <a id="explore-return" href="explore.html">Back to vehicle explorer</a>
     <a id="alternate-review" href="${guided?'dashboard':'guided'}.html">${guided?'Switch to dashboard':'Switch to guided review'}</a>
     <a href="saved.html">View saved summary</a>
-  </nav><label class="choice mode-switch"><input id="charge-mode" type="checkbox"> I only know the repair name or symptom</label>`)
+  </nav><label class="choice mode-switch"><input id="charge-mode" type="checkbox"> Review without an itemized breakdown</label>`)
   const incoming = item(lookup.get('repair'))?.id || (context.symptom ? 'symptom:'+context.symptom.id : '')
   draftIdentity = incoming || context.system || context.symptom
     ? [incoming,context.system?.id,context.symptom?.id].join('|') : ''

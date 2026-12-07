@@ -54,33 +54,34 @@ export function mountPricing(host, quoted, onChange) {
     <td><input aria-label="Quote ${i} warranty" data-field="warranty" maxlength="60" placeholder="Parts and labor terms"></td></tr>`
 
   host.innerHTML=`
+    <div id="benchmark"></div><div class="quote-entry"></div>
+    <div id="quote-position" class="quote-position" aria-live="polite"></div>
+    <details class="vehicle-picker"><summary>Vehicle details <span class="diagram-note">optional</span></summary>
     <div class="vehicle-inputs"><div><label for="vehicle-year">Year</label><select id="vehicle-year"><option value="">Any year</option>${choices(years)}</select></div>
       <div><label for="vehicle-make">Make</label><select id="vehicle-make"><option value="">Any make</option>${choices(Object.keys(models))}</select></div>
       <div><label for="vehicle-model">Model</label><select id="vehicle-model"><option value="">Choose a make</option></select></div></div>
-    <p class="diagram-note">Vehicle selection helps organize your review. The on-page reference is a general U.S. range. Use the linked estimator for vehicle and ZIP-specific figures.</p>
-    <div class="quote-entry"></div><div id="benchmark"></div>
-    <div id="quote-position" class="quote-position" aria-live="polite"></div>
+    <p class="diagram-note">On-page ranges are national. <a href="https://repairpal.com/estimator">Look up vehicle and ZIP pricing</a>.</p></details>
     <details class="market-options">
       <summary>Compare written quotes and find alternatives</summary>
-      <p>Use two quotes for the same vehicle and repair. Match quantity, included work, tax treatment and fees before using price to compare.</p>
+      <p>Match the work, quantities, taxes and fees before comparing totals.</p>
       <button type="button" class="secondary" id="use-current-quote">Copy entered total to Quote 1</button>
       <div class="quote-table" tabindex="0" role="region" aria-label="Competing quote inputs"><table>
         <thead><tr><th>Quote</th><th>Total ($)</th><th>Included work</th><th>Parts type</th><th>Warranty</th></tr></thead>
         <tbody>${quoteRow(1)}${quoteRow(2)}</tbody></table></div>
       <label class="choice"><input type="checkbox" id="same-scope"> I checked that both quotes cover the same work, quantities, taxes and fees</label>
       <p id="quote-result" class="note" aria-live="polite"></p>
-      <dl class="option-list">
+      <details class="option-disclosure"><summary>Explore repair and parts options</summary><dl class="option-list">
         <dt>Independent shop or dealership</dt><dd>Ask both for the same written scope, labor, vehicle experience and warranty terms.</dd>
         <dt>OEM or aftermarket</dt><dd>Ask which brand and specification fit your vehicle. Compare written warranties as well as cost.</dd>
         <dt>Remanufactured parts</dt><dd>Ask when a professionally supported remanufactured part fits the job and whether warranty covers installation labor.</dd>
         <dt>Repair or replacement</dt><dd>Ask which options the technician supports, why, and what each option covers. Get a second opinion on unclear work.</dd>
-      </dl>
+      </dl></details>
       <div class="source-links"><a href="https://repairpal.com/estimator">RepairPal vehicle and location estimator</a><a href="https://www.aaa.com/autorepair/">AAA shop locator</a></div>
       <div class="zip-search"><label for="shop-zip">Find shops by ZIP (U.S.)</label><input id="shop-zip" inputmode="numeric" maxlength="5" placeholder="5-digit ZIP"><a id="shop-search" hidden>Search Google Maps for repair shops</a><span id="zip-help" role="status"></span></div>
     </details>
     <details class="market-options">
       <summary>Questions to investigate before approving</summary>
-      <p>Check anything you still need explained. Questions are based on consumer guidance.</p>
+      <p>Select what you still need explained.</p>
       ${concerns.map(([id,label,ask])=>`<div class="concern"><label class="choice"><input type="checkbox" data-flag="${id}"> ${label}</label><p hidden>${ask}</p></div>`).join('')}
       <a href="${ftc}">FTC Auto Repair Basics</a>
     </details>`
@@ -136,12 +137,13 @@ export function mountPricing(host, quoted, onChange) {
       if (lastRepair) find('#same-scope').checked=false
       lastRepair=repair
       find('#benchmark').innerHTML=repair?.price
-        ? priceContext(repair)+'<p class="diagram-note">'+repair.price.scope+'</p>'
+        ? priceContext(repair)
         : '<p class="note">'+(repair?'A verified numeric range is unavailable for this scope. Compare written quotes and use a vehicle-specific estimator.':'Choose a repair to see its price reference.')+'</p>'
     }
     const range=repair?.price?.range
     const comparison=compareRange(cents,range)
     const benchmark=find('#quote-position')
+    benchmark.dataset.position=comparison?.position || ''
     if (!range){benchmark.textContent='';return}
     const [low,high]=range.map(x=>x*100)
     const domainLow=Math.min(Math.max(0,low-(high-low)),cents??low)
@@ -149,10 +151,10 @@ export function mountPricing(host, quoted, onChange) {
     const percent=n=>4+92*(n-domainLow)/(domainHigh-domainLow)
     const result=comparison ? resultText(comparison) : 'Enter the mechanic’s total to place it on the spectrum.'
     const detail=comparison?.position==='above'
-      ? 'Ask what accounts for the difference, including extra work, the parts specification, labor rate, diagnostic fees or taxes.'
+      ? 'Ask about extra work, parts, labor or fees.'
       :comparison?.position==='below'
-        ? 'Check for omitted work, different parts, or charges due later before comparing.'
-        : 'Match the exact scope and tax treatment. Published ranges can differ from local quotes.'
+        ? 'Check for missing work, different parts or later charges.'
+        : 'Compare quotes with the same work and charges.'
     const mark=cents===null?'':`<i class="quote-marker" style="--marker:${percent(cents)}%"></i>`
     benchmark.innerHTML=`<div class="spectrum" aria-hidden="true"><span style="--start:${percent(low)}%;--end:${percent(high)}%"></span>${mark}</div>
       <div class="spectrum-labels"><span>Below range</span><span>Published band</span><span>Above range</span></div>
