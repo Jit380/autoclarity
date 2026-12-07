@@ -229,7 +229,7 @@ function workspace() {
     }
   }
   const quoted=$('quotedTotalCents').parentElement
-  pricing=mountPricing($('pricing'),quoted,update)
+  pricing=mountPricing($('pricing'),quoted,update,!guided)
   pricing.restore(draft?.decision)
   showKnownCharges=draft?.showKnownCharges===true
   $('known-charges').onclick=()=>{showKnownCharges=!showKnownCharges;update()}
