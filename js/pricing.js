@@ -1,3 +1,4 @@
+import {mountLocalDiscovery} from './local-comparison.js'
 import {parseAmount,money} from './domain.js'
 import {compareRange, comparableLow, models, years} from './price-logic.js'
 import {priceContext} from './education.js'
@@ -44,7 +45,7 @@ export function decisionHtml(data) {
   return el.childElementCount ? '<h3>Decision notes</h3>'+el.innerHTML : ''
 }
 
-export function mountPricing(host, quoted, onChange) {
+export function mountPricing(host, quoted, onChange, prominentDiscovery) {
   const find=selector=>host.querySelector(selector)
   const choices=items=>items.map(value=>`<option>${value}</option>`).join('')
   const quoteRow=i=>`<tr><th scope="row">Quote ${i}</th>
@@ -61,6 +62,7 @@ export function mountPricing(host, quoted, onChange) {
       <div><label for="vehicle-make">Make</label><select id="vehicle-make"><option value="">Any make</option>${choices(Object.keys(models))}</select></div>
       <div><label for="vehicle-model">Model</label><select id="vehicle-model"><option value="">Choose a make</option></select></div></div>
     <p class="diagram-note">On-page ranges are national. <a href="https://repairpal.com/estimator">Look up vehicle and ZIP pricing</a>.</p></details>
+    ${prominentDiscovery ? '<section class="local-discovery"><h3>Find nearby repair shops</h3><div id="pricing-discovery"></div></section>' : ''}
     <details class="market-options">
       <summary>Compare written quotes and find alternatives</summary>
       <p>Match the work, quantities, taxes and fees before comparing totals.</p>
@@ -76,8 +78,7 @@ export function mountPricing(host, quoted, onChange) {
         <dt>Remanufactured parts</dt><dd>Ask when a professionally supported remanufactured part fits the job and whether warranty covers installation labor.</dd>
         <dt>Repair or replacement</dt><dd>Ask which options the technician supports, why, and what each option covers. Get a second opinion on unclear work.</dd>
       </dl></details>
-      <div class="source-links"><a href="https://repairpal.com/estimator">RepairPal vehicle and location estimator</a><a href="https://www.aaa.com/autorepair/">AAA shop locator</a></div>
-      <div class="zip-search"><label for="shop-zip">Find shops by ZIP (U.S.)</label><input id="shop-zip" inputmode="numeric" maxlength="5" placeholder="5-digit ZIP"><a id="shop-search" hidden>Search Google Maps for repair shops</a><span id="zip-help" role="status"></span></div>
+      ${prominentDiscovery ? '' : '<div class="local-discovery" id="pricing-discovery"></div>'}
     </details>
     <details class="market-options">
       <summary>Questions to investigate before approving</summary>
@@ -86,6 +87,7 @@ export function mountPricing(host, quoted, onChange) {
       <a href="${ftc}">FTC Auto Repair Basics</a>
     </details>`
   find('.quote-entry').append(quoted)
+  const updateDiscovery = mountLocalDiscovery(find('#pricing-discovery'))
   const fields=()=>[...host.querySelectorAll('tbody tr')].map(row=>Object.fromEntries(
     [...row.querySelectorAll('[data-field]')].map(input=>[input.dataset.field,input.value])))
   const lookupValue=id=>find('#'+id).value
@@ -124,15 +126,14 @@ export function mountPricing(host, quoted, onChange) {
       :lowest!==null?`Quote ${lowest+1} is the lowest comparable entered total by ${money(quotes[1-lowest].total-quotes[lowest].total)}. Review parts and warranty before choosing.`
       :'Enter both totals and scopes, then confirm comparable work and charges to see the lower quote.'
     host.querySelectorAll('[data-flag]').forEach(input=>{input.closest('.concern').querySelector('p').hidden=!input.checked})
-    const zip=lookupValue('shop-zip').trim()
-    const search=find('#shop-search')
-    search.hidden=!/^\d{5}$/.test(zip)
-    search.href=search.hidden?'#':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('auto repair near '+zip)
-    find('#zip-help').textContent=zip && search.hidden?'Enter a 5-digit ZIP.':''
+
   }
 
   let lastRepair=null
   function refresh(repair,cents) {
+    const vehicle = get().vehicle
+    updateDiscovery(repair,[vehicle.year,vehicle.make,vehicle.model]
+      .filter(value=>value && !value.startsWith('Other')).join(' '))
     if (lastRepair!==repair) {
       if (lastRepair) find('#same-scope').checked=false
       lastRepair=repair

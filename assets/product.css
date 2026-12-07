@@ -215,3 +215,5 @@ summary { cursor: pointer; }
 .local-quote { margin-top: 15px; }
 .local-quote .choice { align-items: flex-start; }
 .local-quote .choice input { flex-shrink: 0; }
+
+#pricing > .local-discovery { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); }

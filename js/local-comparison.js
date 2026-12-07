@@ -4,6 +4,42 @@ import {priceContext} from './education.js'
 
 const mapSearch = query => 'https://www.google.com/maps/search/?' + new URLSearchParams({api:'1',query})
 
+export function mountLocalDiscovery(host) {
+  const find = id => host.querySelector('#'+id)
+  host.innerHTML = `
+    <label for="local-zip">Five-digit ZIP code</label>
+    <input id="local-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="local-zip-help" placeholder="e.g. 07103">
+    <p id="local-zip-help" class="diagram-note" role="status">ZIP is used for map searches and stays out of your saved estimate.</p>
+    <div class="source-links" id="local-searches" hidden>
+      <a id="local-shop-search">Find nearby shops for this repair</a>
+      <a id="local-independent-search">Look for independent mechanics</a>
+    </div>
+    <p class="source-links"><a href="https://repairpal.com/estimator">RepairPal local estimator</a><a href="https://www.aaa.com/autorepair/estimate">AAA local estimator</a></p>
+    <p class="diagram-note">Enter vehicle and ZIP on the estimator site. Ask shops for a written quote.</p>`
+  let repair, vehicleName
+  const zip = find('local-zip')
+  function refresh() {
+    const value = zip.value.trim()
+    const valid = /^\d{5}$/.test(value)
+    find('local-searches').hidden = !valid
+    zip.setAttribute('aria-invalid',String(value!==''&&!valid))
+    find('local-zip-help').textContent = value && !valid
+      ? 'Enter exactly five digits.'
+      : 'ZIP is used for map searches and stays out of your saved estimate.'
+    if (valid) {
+      const context = [repair?.label,vehicleName,'near',value].filter(Boolean).join(' ')
+      find('local-shop-search').href = mapSearch('auto repair '+context)
+      find('local-independent-search').href = mapSearch('independent mechanic '+context)
+    }
+  }
+  zip.addEventListener('input',refresh)
+  return (nextRepair,nextVehicle) => {
+    repair=nextRepair
+    vehicleName=nextVehicle
+    if(zip.value) refresh()
+  }
+}
+
 export function mountLocalComparison(host, record, repair) {
   const vehicle = record.decision?.vehicle
   const vehicleName = [vehicle?.year,vehicle?.make,vehicle?.model]
@@ -17,15 +53,7 @@ export function mountLocalComparison(host, record, repair) {
   </div>`
   host.innerHTML = `<h2>Find shops and compare quotes</h2>
     <p id="local-context"></p>
-    <label for="local-zip">Five-digit ZIP code</label>
-    <input id="local-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="local-zip-help" placeholder="e.g. 07103">
-    <p id="local-zip-help" class="diagram-note" role="status">ZIP is used for map searches and stays out of your saved estimate.</p>
-    <div class="source-links" id="local-searches" hidden>
-      <a id="local-shop-search">Find nearby shops for this repair</a>
-      <a id="local-independent-search">Look for independent mechanics</a>
-    </div>
-    <p class="source-links"><a href="https://repairpal.com/estimator">RepairPal local estimator</a><a href="https://www.aaa.com/autorepair/estimate">AAA local estimator</a></p>
-    <p class="diagram-note">Enter vehicle and ZIP on the estimator site. Ask shops for a written quote.</p>
+    <div class="local-discovery"></div>
     <details class="market-options">
       <summary>Compare local quotes</summary>
       ${repair.price ? priceContext(repair) : '<p class="diagram-note">A verified national range is unavailable for this repair.</p>'}
@@ -36,21 +64,7 @@ export function mountLocalComparison(host, record, repair) {
   find('local-context').textContent = [
     vehicleName, repair.label, original===null ? 'Saved total unknown' : 'Saved total '+money(original)
   ].filter(Boolean).join(' · ')
-  const zip = find('local-zip')
-  zip.addEventListener('input',()=>{
-    const value = zip.value.trim()
-    const valid = /^\d{5}$/.test(value)
-    find('local-searches').hidden = !valid
-    zip.setAttribute('aria-invalid',String(value!==''&&!valid))
-    find('local-zip-help').textContent = value && !valid
-      ? 'Enter exactly five digits.'
-      : 'ZIP is used for map searches and stays out of your saved estimate.'
-    if (valid) {
-      const context = [repair.label,vehicleName,'near',value].filter(Boolean).join(' ')
-      find('local-shop-search').href = mapSearch('auto repair '+context)
-      find('local-independent-search').href = mapSearch('independent mechanic '+context)
-    }
-  })
+  mountLocalDiscovery(host.querySelector('.local-discovery'))(repair,vehicleName)
   for (const k of [1,2]) {
     const amount = find('local-quote-'+k)
     const match = find('local-match-'+k)
