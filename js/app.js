@@ -1,4 +1,5 @@
-import {costGuide, renderExplorer, repairOptions} from './education.js'
+import { renderExplorer } from './explorer.js'
+import {costGuide, repairOptions} from './education.js'
 import {fields, labels, key, money, total, parseAmount, validRecord} from './domain.js'
 
 const root = document.querySelector('#app')
@@ -164,7 +165,7 @@ async function start(){
     if(!response.ok)throw new Error()
     catalog=await response.json()
     if(mode==='saved') saved()
-    else if(mode==='explore') renderExplorer(root,catalog,lookup)
+    else if(mode==='explore') await renderExplorer(root,catalog,lookup)
     else workspace()
   } catch {root.innerHTML='<p role="alert">Repair information could not load.</p>'+button('retry','Retry');$('retry').onclick=start}
 }

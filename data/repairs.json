@@ -73,7 +73,16 @@
         80,
         72
       ],
-      "costSource": "https://repairpal.com/estimator/brake-pad-replacement-cost"
+      "costSource": "https://repairpal.com/estimator/brake-pad-replacement-cost",
+      "price": {
+        "range": [
+          335,
+          394
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026"
+      }
     },
     {
       "id": "battery-replacement",
@@ -98,7 +107,16 @@
         81,
         51
       ],
-      "costSource": "https://repairpal.com/estimator/battery-replacement-cost"
+      "costSource": "https://repairpal.com/estimator/battery-replacement-cost",
+      "price": {
+        "range": [
+          456,
+          493
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026"
+      }
     },
     {
       "id": "engine-air-filter-replacement",
@@ -123,7 +141,16 @@
         88,
         29
       ],
-      "costSource": "https://repairpal.com/estimator/air-filter-replacement-cost"
+      "costSource": "https://repairpal.com/estimator/air-filter-replacement-cost",
+      "price": {
+        "range": [
+          79,
+          99
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026"
+      }
     }
   ],
   "questions": {

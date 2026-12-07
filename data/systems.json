@@ -1,0 +1,283 @@
+{
+  "systems": [
+    {
+      "id": "engine",
+      "title": "Engine",
+      "purpose": "Turns fuel into power to move the vehicle.",
+      "clues": "Rough running, a change in engine noise, or a warning light can give the shop clues about where to start.",
+      "service": "Engine performance diagnostic",
+      "work": "The shop may read fault codes, reproduce the concern and test the systems indicated by its findings.",
+      "ask": "What did you test after reading the fault code?",
+      "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
+      "repairs": [],
+      "positions": {
+        "side": [
+          76,
+          46
+        ],
+        "top": [
+          76,
+          44
+        ]
+      }
+    },
+    {
+      "id": "transmission",
+      "title": "Transmission",
+      "purpose": "Changes the ratio between engine speed and wheel speed as the vehicle moves.",
+      "clues": "Delayed engagement or a change in how the car shifts is worth describing to the shop.",
+      "service": "Transmission inspection",
+      "work": "A technician may check for leaks, inspect the fluid where applicable and reproduce the shifting concern.",
+      "ask": "Does the quote cover inspection, service or replacement?",
+      "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
+      "repairs": [],
+      "positions": {
+        "side": [
+          61,
+          62
+        ],
+        "top": [
+          60,
+          52
+        ]
+      }
+    },
+    {
+      "id": "brakes",
+      "title": "Brakes",
+      "purpose": "Brake pads press against rotors to slow the wheels.",
+      "clues": "Squealing, grinding or vibration during braking can prompt a brake inspection.",
+      "service": "Brake pad replacement",
+      "work": "A shop may measure pad wear, inspect the rotors and replace pads on the specified axle.",
+      "ask": "Does this cover one axle, and are rotors included?",
+      "source": "https://www.aaa.com/autorepair/articles/how-much-to-replace-brake-pads",
+      "repairs": [
+        "brake-pad-replacement"
+      ],
+      "positions": {
+        "side": [
+          82,
+          70
+        ],
+        "top": [
+          84,
+          73
+        ]
+      }
+    },
+    {
+      "id": "suspension",
+      "title": "Suspension",
+      "purpose": "Springs and dampers help the wheels stay in contact with the road over bumps.",
+      "clues": "Extra bouncing, uneven ride height or a clunk over bumps can help a technician reproduce a concern.",
+      "service": "Shock or strut inspection",
+      "work": "The shop may inspect the dampers and mounts for wear and quote alignment separately if needed.",
+      "ask": "Which corners are included and will you check the alignment?",
+      "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
+      "repairs": [],
+      "positions": {
+        "side": [
+          24,
+          55
+        ],
+        "top": [
+          25,
+          70
+        ]
+      }
+    },
+    {
+      "id": "electrical",
+      "title": "Battery & electrical",
+      "purpose": "The 12-volt battery supports electrical systems and supplies starting power in many cars.",
+      "clues": "A slow crank or intermittent electrical trouble can involve the battery, connections, starter or charging system.",
+      "service": "12-volt battery replacement",
+      "work": "The shop may test the battery and charging system before fitting the specified replacement.",
+      "ask": "What were the battery and charging test results?",
+      "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
+      "repairs": [
+        "battery-replacement"
+      ],
+      "positions": {
+        "side": [
+          70,
+          34
+        ],
+        "top": [
+          77,
+          25
+        ]
+      }
+    },
+    {
+      "id": "cooling",
+      "title": "Cooling",
+      "purpose": "Coolant moves heat away from the engine, and the radiator releases that heat.",
+      "clues": "Tell the shop about any change in the temperature gauge or fluid you noticed under the car.",
+      "service": "Cooling system leak inspection",
+      "work": "A technician may check the coolant level, hoses and radiator and pressure-test the system as appropriate.",
+      "ask": "Where did you find the leak and which parts does the quote cover?",
+      "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
+      "repairs": [],
+      "positions": {
+        "side": [
+          92,
+          53
+        ],
+        "top": [
+          94,
+          46
+        ]
+      }
+    },
+    {
+      "id": "exhaust",
+      "title": "Exhaust",
+      "purpose": "Routes engine gases away from the cabin. The system also includes emissions and noise-control components.",
+      "clues": "A louder exhaust note or rattling underneath gives the shop a location or condition to check.",
+      "service": "Exhaust leak inspection",
+      "work": "A shop may inspect pipes, joints and mounting points before identifying the section that needs work.",
+      "ask": "Which section failed, and can it be replaced separately?",
+      "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
+      "repairs": [],
+      "positions": {
+        "side": [
+          11,
+          76
+        ],
+        "top": [
+          12,
+          52
+        ]
+      }
+    },
+    {
+      "id": "tires",
+      "title": "Tires",
+      "purpose": "The tread is the vehicle’s contact surface with the road.",
+      "clues": "A vibration at a particular speed or uneven tread wear can guide a tire, wheel and suspension inspection.",
+      "service": "Wheel balance or tire inspection",
+      "work": "The shop may measure wear, check pressures and test wheel balance. Tire replacement is a separate quote item.",
+      "ask": "Does this price include mounting and balancing?",
+      "source": "https://autoclubsouth.aaa.com/Automotive/auto_maintenance_text.aspx?section=Tires",
+      "repairs": [],
+      "positions": {
+        "side": [
+          24,
+          79
+        ],
+        "top": [
+          24,
+          25
+        ]
+      }
+    },
+    {
+      "id": "steering",
+      "title": "Steering",
+      "purpose": "Carries your steering-wheel input to the front wheels.",
+      "clues": "Pulling, stiffness or play can involve the steering, tires or alignment.",
+      "service": "Steering or alignment check",
+      "work": "A technician may check for play and measure wheel angles before quoting an adjustment or a part.",
+      "ask": "Is this quote for alignment alone, or a steering repair too?",
+      "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
+      "repairs": [],
+      "positions": {
+        "side": [
+          65,
+          79
+        ],
+        "top": [
+          70,
+          76
+        ]
+      }
+    },
+    {
+      "id": "air",
+      "title": "Air filtration",
+      "purpose": "The engine filter screens intake air. The cabin filter screens air entering the passenger area.",
+      "clues": "A service reminder or reduced cabin airflow can give you a reason to ask the shop which filter it means.",
+      "service": "Engine or cabin air filter replacement",
+      "work": "A technician accesses the right housing and installs the correct filter for the vehicle.",
+      "ask": "Which filter are you replacing, and what did you find on inspection?",
+      "source": "https://www.aaa.com/autorepair/articles/car-maintenance/time-stamped-car-maintenance-checklist",
+      "repairs": [
+        "engine-air-filter-replacement",
+        "cabin-air-filter-replacement"
+      ],
+      "positions": {
+        "side": [
+          80,
+          29
+        ],
+        "top": [
+          57,
+          30
+        ]
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "warning",
+      "title": "A warning light came on",
+      "prepare": "Write down the exact symbol or message and when it appeared. Ask the shop what its follow-up tests showed.",
+      "systems": [
+        "engine",
+        "cooling",
+        "electrical"
+      ]
+    },
+    {
+      "id": "noise",
+      "title": "I hear an unusual noise",
+      "prepare": "Describe where the noise seems to come from, and what you were doing when you heard it.",
+      "systems": [
+        "exhaust",
+        "suspension",
+        "brakes"
+      ]
+    },
+    {
+      "id": "vibration",
+      "title": "The car vibrates",
+      "prepare": "Note whether it happens while braking, turning or at a certain speed.",
+      "systems": [
+        "tires",
+        "suspension",
+        "steering",
+        "brakes"
+      ]
+    },
+    {
+      "id": "start",
+      "title": "The car is hard to start",
+      "prepare": "Note whether you heard a click, a slow crank or normal cranking and when it last started normally.",
+      "systems": [
+        "electrical",
+        "engine"
+      ]
+    },
+    {
+      "id": "braking",
+      "title": "Braking feels different",
+      "prepare": "Describe the pedal feel, sound or vibration and when the change occurs.",
+      "systems": [
+        "brakes",
+        "tires"
+      ]
+    },
+    {
+      "id": "maintenance",
+      "title": "The shop recommended routine maintenance",
+      "prepare": "Ask which item is due for your vehicle and what schedule or inspection supports the recommendation.",
+      "systems": [
+        "air",
+        "transmission",
+        "tires",
+        "cooling"
+      ]
+    }
+  ]
+}

@@ -12,3 +12,7 @@ HTML provides entry points. assets contains original vector artwork and shared C
 ## Explore without an itemized quote
 
 Both layouts offer an education mode that leaves the existing itemized estimate workflow intact. Select a repair, choose a service clue or use the [car parts map](https://jit380.github.io/autoclarity/explore.html). Education mode explains cost components and helps prepare questions. Complete, reconciled estimates can still be saved and reopened. [Review 4 rationale and checks](https://jit380.github.io/autoclarity-research/improve.html)
+
+## Vehicle explorer
+
+The [live explorer](https://jit380.github.io/autoclarity/explore.html) combines two original vehicle schematics with ten system profiles and six symptom entry points. `data/systems.json` controls the system descriptions and hotspot positions. `data/repairs.json` holds the shared repair catalog and dated source information for selected cost ranges. The homepage vehicle photograph is an original AI-generated illustration. See the [research decision record](https://jit380.github.io/autoclarity-research/improve.html#product-redesign).
