@@ -15,7 +15,7 @@ const test=async(name,fn)=>{await fn();console.log('PASS '+name)}
 const click=async id=>page.locator('#'+id).click()
 const snap=process.env.SCREEN_DIR
 if(snap) await mkdir(snap,{recursive:true})
-const fixture={schemaVersion:1,repairId:'cabin-air-filter-replacement',partsCents:4800,laborCents:10800,feeCents:800,quotedTotalCents:16400,questionIds:['labor-basis']}
+const fixture={schemaVersion:1,repairId:'cabin-air-filter-replacement',partsCents:4800,laborCents:10800,feeCents:800,quotedTotalCents:16400,questionIds:['labor-basis','approval-limit','diagnostic-charge']}
 async function visit(file){await page.goto(base+file);await page.locator('#app').first().count()}
 async function audit(){
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
@@ -59,7 +59,7 @@ try {
      if(guided)await click('next')
      await click(guided?'next':'save')
      assert.match(await page.locator('#questions-error').innerText(),/Choose/)
-     await page.check('[value="labor-basis"]')
+     for(const id of fixture.questionIds) await page.check('[value="'+id+'"]')
      if(guided)await click('next')
      await click('edit1')
      assert.equal(await page.inputValue('#laborCents'),'108')
@@ -74,7 +74,7 @@ try {
      await page.locator('#clear').waitFor()
      assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),fixture)
      const txt=await page.locator('#app').innerText()
-     for(const value of ['Cabin air filter replacement','$48.00','$108.00','$8.00','$164.00','How did you calculate the labor charge?'])assert.ok(txt.includes(value),value)
+     for(const value of ['Cabin air filter replacement','$48.00','$108.00','$8.00','$164.00','How did you calculate the labor charge?','Will you contact me for approval','Will I owe a diagnostic charge'])assert.ok(txt.includes(value),value)
      await click('clear');await page.reload();await page.getByText('No saved estimate yet').waitFor()
    })
    await test(mode+' keyboard-only journey, reverse focus, save and retrieval',async()=>{

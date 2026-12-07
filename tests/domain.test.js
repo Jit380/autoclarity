@@ -8,3 +8,9 @@ for(const [value,expected] of [['0',0],['0.01',1],['12.3',1230],['',null],['-1',
 test('fixture and missing fee',()=>{assert.equal(total(fixture),16400);assert.equal(total({...fixture,feeCents:0})-fixture.quotedTotalCents,-800)})
 test('valid saved estimate',()=>assert.ok(validRecord(fixture,catalog)))
 for(const change of [{schemaVersion:2},{repairId:''},{questionIds:[]},{questionIds:['unknown']},{questionIds:['part','part']},{feeCents:-1},{feeCents:0},{name:'unexpected'},{partsCents:1.5}])test('reject '+JSON.stringify(change),()=>assert.equal(validRecord({...fixture,...change},catalog),false))
+
+test('FTC prompts are valid for both repairs',()=>{
+  for(const repair of catalog.repairs){
+    assert.ok(validRecord({...fixture,repairId:repair.id,questionIds:['approval-limit','diagnostic-charge']},catalog))
+  }
+})

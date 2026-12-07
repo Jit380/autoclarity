@@ -9,7 +9,7 @@ let catalog
 let step = 0
 const item = id => catalog.repairs.find(repair => repair.id === id)
 const list = rows => '<dl>' + rows.map(([name,value]) => '<dt>'+name+'</dt><dd>'+value+'</dd>').join('') + '</dl>'
-const reference = '<aside class="reference"><small>Fictional reference quote · Shop A</small><h2>Cabin air filter replacement</h2>'+list(labels.map((label,i)=>[label,['$48','$108','$8','$164'][i]]))+'</aside>'
+const reference = '<aside class="reference"><small>Fictional reference quote · Shop A</small><h2>Cabin air filter replacement</h2>'+list(labels.map((label,i)=>[label,['$48','$108','$8','$164'][i]]))+'<p>The $8 fee is a fictional amount for this exercise.</p></aside>'
 const button = (id,text,secondary=false) => '<button type="button" id="'+id+'" class="'+(secondary?'secondary':'')+'">'+text+'</button>'
 const repair = () => item($('repair').value)
 function current() {
@@ -91,7 +91,7 @@ function workspace() {
   const content=[
     '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error"><option value="">Choose a repair</option>'+catalog.repairs.map(r=>'<option value="'+r.id+'">'+r.label+'</option>').join('')+'</select><span id="repair-error" class="error"></span><div id="meaning"></div>',
     '<div class="amounts">'+fields.map((f,i)=>'<div><label for="'+f+'">'+labels[i]+' ($)</label><input id="'+f+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="'+f+'-error"><span class="error" id="'+f+'-error"></span></div>').join('')+'</div><p class="note" id="difference" aria-live="polite"></p>',
-    '<p>Pick what you want to clarify before authorizing work.</p><div id="choices"></div><p class="error" id="questions-error"></p>',
+    '<p>Pick what you want to clarify before authorizing work.</p><div id="choices"></div><p><a href="https://consumer.ftc.gov/articles/0211-auto-repair-basics">FTC guidance on questions to ask</a></p><p class="error" id="questions-error"></p>',
     '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><p>Save replaces the fictional estimate on this browser.</p>'+button('save','Save demo estimate')+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a>'
   ]
   const sections=content.map((html,i)=>'<section class="panel" id="section'+i+'"><h2 tabindex="-1" id="heading'+i+'">'+titles[i]+'</h2>'+html+'</section>')
