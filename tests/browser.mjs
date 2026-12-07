@@ -155,7 +155,7 @@ try {
      if(mode==='guided') await click('next')
      assert.match(await page.locator('#charge-guide').innerText(), /335–\$394/)
      await page.fill('#quotedTotalCents','310.00')
-     await click('known-charges')
+     if (await page.locator('#known-charges').getAttribute('aria-expanded')==='false') await click('known-charges')
      await page.fill('#feeCents','0')
      if(mode==='guided') await click('next')
      await page.check('[value="axle-scope"]')
