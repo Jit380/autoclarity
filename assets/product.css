@@ -141,3 +141,26 @@ input[type=checkbox] { accent-color: var(--blue); }
 #charge-inputs.amounts:not([hidden]) { display: contents }
 .education-mode #save-partial { margin-top: 12px }
 nav[aria-label="Review navigation"] { margin-bottom: 16px }
+
+.vehicle-inputs { display:grid; grid-template-columns: .7fr 1fr 1.2fr; gap: 8px }
+.vehicle-inputs select { min-width: 0 }
+.quote-entry { margin: 14px 0 }
+.quote-position p { margin-block: 8px 18px }
+.spectrum { position:relative; height:12px; background:#34414d; margin-top:17px }
+.spectrum span { position:absolute; inset-block:0; left:var(--start); right:calc(100% - var(--end)); background:var(--blue) }
+.quote-marker { position:absolute; left:var(--marker); top:-5px; width:4px; height:22px; background:#fff; box-shadow:0 0 0 2px #151e26 }
+.spectrum-labels { display:flex; justify-content:space-between; gap:6px; font-size:.78rem; color:var(--subtle); margin-top:7px }
+.market-options { border-top:1px solid var(--line); margin-top:14px; padding-top:11px }
+.market-options summary { cursor:pointer; font-weight:650; color:var(--blue) }
+.quote-table { overflow-x:auto; margin-top:12px }
+.quote-table table { width:100%; border-collapse:collapse; min-width:530px; text-align:left }
+.quote-table th,.quote-table td { padding:5px; vertical-align:top }
+.quote-table input,.quote-table select { min-width:88px }
+.option-list { display:block }
+.option-list dt { font-weight:650; border:0 }
+.option-list dd { text-align:left; color:var(--subtle); padding-top:0 }
+.zip-search { margin-top:14px; max-width:280px }
+.zip-search a { display:inline-block; margin-top:8px }
+.concern p { padding-left:30px }
+@media(max-width:420px){.vehicle-inputs { grid-template-columns:1fr 1fr }.vehicle-inputs div:last-child { grid-column:1/-1 }}
+#app[data-mode="dashboard"] .workspace > div { min-width: 0 }
