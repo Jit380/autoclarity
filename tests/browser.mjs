@@ -30,21 +30,36 @@ async function tabTo(selector,back=false){
  }
  throw new Error('Keyboard route unreachable: '+selector)
 }
+const row = id => '[data-repair-id="'+id+'"]'
+async function chooseDashboard(id) {
+  await page.locator('#catalog-view').waitFor({state:'attached'})
+  if (await page.locator('#catalog-view').isVisible()) await page.locator(row(id)).click()
+}
+async function openDecision() {
+  const panel = page.locator('#decision-tools')
+  if (await panel.count() && await panel.getAttribute('open')===null) await panel.locator('summary').click()
+}
 try {
  await test('homepage links reach both versions and saved estimate',async()=>{
    for(const mode of ['dashboard','guided','saved']){
      await visit('index.html')
      await page.locator('header nav a[href="'+mode+'.html"]').click()
-     await page.locator('#app .panel').first().waitFor()
+     await page.locator(mode==='dashboard'?'#picker-title':'#app .panel').first().waitFor()
    }
  })
  for(const mode of ['dashboard','guided']){
    const guided=mode==='guided'
    await visit(mode+'.html')
    await test(mode+' error identification, repair education, cost correction and selected questions',async()=>{
-     await click(guided?'next':'save')
-     assert.match(await page.locator('#repair-error').innerText(),/Choose/)
-     await page.selectOption('#repair',fixture.repairId)
+     if(guided) {
+       await click('next')
+       assert.match(await page.locator('#repair-error').innerText(),/Choose/)
+       await page.selectOption('#repair',fixture.repairId)
+     } else {
+       await chooseDashboard(fixture.repairId)
+       await openDecision()
+       await page.getByText('About this repair',{exact:true}).click()
+     }
      assert.match(await page.locator('#meaning').innerText(),/dust/)
      if(snap)await page.screenshot({path:snap+'/'+mode+'.png'})
      if(guided){await click('next');await click('back');assert.equal(await page.inputValue('#repair'),fixture.repairId);await click('next')}
@@ -79,21 +94,23 @@ try {
      await click('clear');await page.reload();await page.getByText('No saved estimate yet').waitFor()
    })
    await test(mode+' keyboard-only journey, reverse focus, save and retrieval',async()=>{
-     await visit(mode+'.html');await tabTo('#repair');await page.keyboard.press('ArrowDown')
+     await visit(mode+'.html')
      const act=async(selector)=>{await tabTo(selector);await page.keyboard.press('Enter')}
-     if(guided)await act('#next')
+     if(guided){await tabTo('#repair');await page.keyboard.press('ArrowDown');await act('#next')}
+     else await act(row(fixture.repairId))
      await tabTo('#quotedTotalCents');await page.keyboard.type('164')
      await act('#known-charges')
      for(const [i,v] of ['48','108','8'].entries()){await tabTo('#'+fields[i]);await page.keyboard.type(v)}
      await tabTo('#laborCents',true);await tabTo('#feeCents')
      if(guided)await act('#next')
+     if(!guided)await act('#decision-tools > summary')
      await tabTo('[value="labor-basis"]');await page.keyboard.press('Space')
      if(guided)await act('#next')
      await act('#save');await page.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('saved'))
      await page.reload();await act('header nav a[href="saved.html"]');await page.locator('#clear').waitFor();await act('#clear')
    })
    await test(mode+' viewport widths and automated accessibility',async()=>{
-     await visit(mode+'.html');await page.locator('#repair').waitFor()
+     await visit(mode+'.html');await page.locator(mode==='dashboard'?'#picker-title':'#repair').waitFor()
      for(const width of [320,375,768,1280]){
        await page.setViewportSize({width,height:850})
        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width))
@@ -117,6 +134,7 @@ try {
      await page.fill('#partsCents','125')
      await page.check('#charge-mode')
      if(mode==='guided') await click('next')
+     else await openDecision()
      await page.check('[value="axle-scope"]')
      if(mode==='guided') await click('next')
      await page.getByText(/Education summary/).waitFor()
@@ -145,7 +163,8 @@ try {
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
      await audit()
      await page.getByRole('link',{name:/Continue to/}).first().click()
-     await page.locator('#repair').waitFor()
+     if(mode==='dashboard')await chooseDashboard('battery-replacement')
+     else await page.locator('#repair').waitFor()
      assert.equal(await page.inputValue('#repair'),'battery-replacement')
      assert.equal(await page.locator('#charge-mode').isChecked(),true)
    }
@@ -156,6 +175,7 @@ try {
      await page.getByRole('button',{name:'Braking feels different',exact:true}).click()
      await page.locator('#symptom-response').getByRole('button',{name:'Brakes',exact:true}).click()
      await page.getByRole('link',{name:/Continue to/}).first().press('Enter')
+     if(mode==='dashboard')await chooseDashboard('brake-pad-replacement')
      assert.equal(await page.inputValue('#repair'),'brake-pad-replacement')
      await page.getByText('From Vehicle Explorer · Brakes · Braking feels different').waitFor()
      if(mode==='guided') await click('next')
@@ -164,6 +184,7 @@ try {
      if (await page.locator('#known-charges').getAttribute('aria-expanded')==='false') await click('known-charges')
      await page.fill('#feeCents','0')
      if(mode==='guided') await click('next')
+     else await openDecision()
      await page.check('[value="axle-scope"]')
      if(mode==='guided'){
        await click('back')
@@ -176,8 +197,10 @@ try {
      await page.getByRole('link',{name:/Continue to/}).first().click()
      assert.equal(await page.inputValue('#quotedTotalCents'),'310.00')
      assert.ok(await page.locator('[value="axle-scope"]').isChecked())
+     if(mode==='dashboard')await openDecision()
      await click('save-partial')
      await page.locator('#section3 a[href="saved.html"]').click()
+     await page.locator('#clear').waitFor()
      await page.reload()
      const record=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
      assert.deepEqual([record.systemId,record.symptomId,record.partsCents,record.laborCents,record.feeCents,record.quotedTotalCents],
@@ -194,13 +217,16 @@ try {
    await visit('explore.html?system=tires')
    await page.locator('.service-row .repair-detail summary').click()
    await page.getByRole('link',{name:/Continue to estimate review/}).click()
+   await chooseDashboard('tire-replacement')
    assert.equal(await page.inputValue('#repair'),'tire-replacement')
+   await page.getByText('About this repair',{exact:true}).click()
    assert.match(await page.locator('#meaning').innerText(),/contact|connect/)
    assert.equal(await page.locator('.price-context').count(),0)
    await visit('explore.html?start=symptom')
    await page.getByRole('button',{name:'A warning light came on',exact:true}).click()
    await page.getByRole('link',{name:'Review a quote with this symptom'}).click()
    assert.equal(await page.inputValue('#repair'),'symptom:warning')
+   await page.getByText('About this repair',{exact:true}).click()
    assert.match(await page.locator('#meaning').innerText(),/exact symbol/)
  })
  await test('sourced pricing, comparable quotes and decision notes work without line items in A and B',async()=>{
@@ -230,6 +256,7 @@ try {
      await page.getByLabel('Unexplained fees',{exact:true}).check()
      await page.getByText(/Which charges cover diagnosis/).first().waitFor()
      if(mode==='guided') await click('next')
+     else await openDecision()
      await page.check('[value="labor-basis"]')
      if(mode==='guided') await click('next')
      await click('save-partial')
@@ -239,6 +266,26 @@ try {
      await click('clear')
      await page.evaluate(()=>sessionStorage.clear())
    }
+ })
+ await test('dashboard groups explorer matches, searches all services and retains the quote when browsing',async()=>{
+   await page.evaluate(()=>sessionStorage.clear())
+   await visit('dashboard.html?mode=learn&system=brakes&repair=brake-pad-replacement')
+   await page.locator('#picker-title').waitFor()
+   assert.equal(await page.inputValue('#repair-category'),'Brakes')
+   assert.match(await page.locator(row('brake-pad-replacement')).innerText(),/335–\$394/)
+   assert.equal(await page.locator(row('battery-replacement')).count(),0)
+   await page.fill('#repair-search','battery')
+   assert.equal(await page.locator(row('brake-pad-replacement')).count(),0)
+   await page.locator(row('battery-replacement')).press('Enter')
+   await page.locator('#heading1').waitFor()
+   assert.equal(await page.locator('#cost-progress').getAttribute('aria-current'),'step')
+   await page.fill('#quotedTotalCents','520')
+   await page.getByText('$27.00 above the published range.',{exact:true}).waitFor()
+   await click('browse-repairs')
+   await page.locator(row('battery-replacement')).click()
+   assert.equal(await page.inputValue('#quotedTotalCents'),'520')
+   assert.equal(await page.locator('#decision-tools').getAttribute('open'),null)
+   await audit()
  })
  await test('corrupt data, obsolete schema and blocked storage recovery',async()=>{
    for(const raw of ['{','{"schemaVersion":8}']){
@@ -253,8 +300,10 @@ try {
    await page.route('**/data/repairs.json',r=>r.abort())
    await visit('dashboard.html');await page.locator('#retry').waitFor()
    await page.unroute('**/data/repairs.json');await click('retry')
-   await page.selectOption('#repair','wiper-blade-replacement')
+   await chooseDashboard('wiper-blade-replacement')
+   await page.getByText('About this repair',{exact:true}).click()
    assert.match(await page.locator('#meaning').innerText(),/windshield/)
+   await openDecision()
    await page.locator('[value="coverage"]').waitFor()
  })
  assert.deepEqual(failures,[])

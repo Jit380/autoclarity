@@ -1,0 +1,64 @@
+.dashboard-page {
+  color-scheme: light;
+  --ink: #181f2a;
+  --line: #d4dbe4;
+  --blue: #235cad;
+  --link: #1b559f;
+  --surface: #fffdfa;
+  --subtle: #4c5b6c;
+  --positive: #276649;
+  --attention: #87520f;
+  background: #f7f7f2;
+  color: var(--ink);
+}
+.dashboard-page header, .dashboard-page footer { background:#f7f7f2; }
+.dashboard-page main { width:min(960px,100%); min-height:70vh; }
+.dashboard-page a { color: var(--link); }
+.dashboard-page .skip, .dashboard-page .secondary, .dashboard-page .panel { background:var(--surface); }
+.dashboard-page button, .dashboard-page a.button { background:#1e519a; color:#fff; border-color:#1e519a }
+.dashboard-page button.secondary { background:#fffdfa; color:var(--ink); border-color:var(--line) }
+.dashboard-page :focus-visible { outline:2px solid #205cb3; outline-offset:3px; }
+.dashboard-page input, .dashboard-page select { background:#fffdfa; color:var(--ink); border-color:#768494; }
+.dashboard-page .review-progress { display:flex; gap:clamp(13px,4vw,32px); align-items:center; margin-bottom:24px; padding-bottom:14px; border-bottom:1px solid var(--line); font-size:.9rem; }
+.dashboard-page .review-progress span { color:var(--subtle); }
+.dashboard-page .review-progress [aria-current] { color:var(--blue); font-weight:750; }
+.dashboard-page .review-progress span::before { content:'›'; margin-right:clamp(8px,2vw,16px); color:#627181; }
+#catalog-view h2, #compare-view #heading1 { font-size:clamp(36px,6vw,58px); margin:0 0 22px; letter-spacing:-.055em; }
+.catalog-filters { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; }
+.catalog-context { color:var(--subtle); margin:17px 0 8px; }
+.catalog-group { margin:20px 0; }
+.catalog-group h3 { margin:0 0 6px; color:#465569; font-size:.95rem; letter-spacing:0; }
+.dashboard-page button.catalog-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto 12px; gap:14px; justify-content:stretch;
+  text-align:left; align-items:center; width:100%; padding:13px 4px; min-height:52px;
+  border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; color:var(--ink);
+}
+.catalog-row small { display:block; line-height:1.6; color:var(--link); font:.77rem/1.5 inherit; text-transform:none; letter-spacing:0; }
+.catalog-price { color:var(--link); font-variant-numeric:tabular-nums; font-size:.94rem; white-space:nowrap; }
+.dashboard-page button.catalog-row:hover { background:#eaf0f8; filter:none; }
+.dashboard-page button.catalog-back { background:transparent; color:var(--link); border:0; padding-left:0; margin-bottom:12px; }
+#compare-view { max-width:750px; }
+#compare-view .panel, #compare-view .reference { border:0; background:transparent; padding:0; }
+#compare-view .quote-entry { max-width:420px; }
+#compare-view .price-context {
+  background:#ebf1fa; border-left:0; border-radius:4px; padding:clamp(12px,3vw,24px); margin-bottom:20px;
+}
+#compare-view .price-context strong { color:#163d77; }
+#compare-view .price-context details, #compare-view .diagram-note { color:var(--subtle); }
+#compare-view .note { background:#eef2f6; color:var(--ink); }
+#compare-view .spectrum { background:#ccd6e3; }
+#compare-view .quote-marker { background:#172331; box-shadow:0 0 0 2px #f7f7f2; }
+#compare-view .dashboard-disclosure { padding:12px 0; border-top:1px solid var(--line); }
+#compare-view .dashboard-disclosure > summary { font-weight:650; color:var(--ink); }
+#compare-view .dashboard-disclosure .panel { padding:14px 0 0; margin:0; }
+#compare-view .mode-switch { font-size:.9rem; margin:12px 0; }
+#compare-view .market-options summary, #compare-view .vehicle-picker summary { color:var(--link); }
+#compare-view .reference { margin-top:15px; }
+@media (max-width:560px) {
+  .catalog-filters { grid-template-columns:minmax(0,1fr); gap:9px; }
+  #catalog-view h2, #compare-view #heading1 { margin-bottom:16px; }
+  .dashboard-page button.catalog-row { gap:8px; }
+  .catalog-price { font-size:.82rem; }
+}
+body.dashboard-page { min-height:100vh; display:flex; flex-direction:column; }
+.dashboard-page main { flex:1; }

@@ -1,3 +1,4 @@
+import {mountRepairPicker} from './repair-picker.js'
 import {mountPricing, decisionHtml, hasDecision, benchmarkSummary} from './pricing.js'
 import {addSystemRepairs, journeyLink, readDraft, saveDraft} from './journey.js'
 import { renderExplorer } from './explorer.js'
@@ -116,6 +117,8 @@ function move(index,focus=true) {
     $('next').hidden=index===3
     $('preview').hidden=index===3
   }
+  if (!guided && index>=2) $('decision-tools').open=true
+  if (!guided && index===0 && focus) { showCatalog(true); return }
   if (focus) $('heading'+index).focus()
   remember()
 }
@@ -157,10 +160,27 @@ function validate(index, allowPartial=false) {
   }
   if (target) {
     move(index,false)
-    target.focus()
+    if (!guided && index===0) showCatalog(true)
+    else target.focus()
     return false
   }
   return true
+}
+let picker
+function showCatalog(focus=false) {
+  $('catalog-view').hidden=false
+  $('compare-view').hidden=true
+  $('repair-progress').setAttribute('aria-current','step')
+  $('cost-progress').removeAttribute('aria-current')
+  picker.show($('repair').value,focus)
+}
+function showComparison(focus=false) {
+  $('catalog-view').hidden=true
+  $('compare-view').hidden=false
+  $('repair-progress').removeAttribute('aria-current')
+  $('cost-progress').setAttribute('aria-current','step')
+  $('heading1').textContent=repair()?.label || 'Compare costs'
+  if(focus) $('heading1').focus()
 }
 function workspace() {
   const amountField = (field,i) => '<div><label for="'+field+'">'+labels[i]+' ($)</label><input id="'+field+'" type="text" inputmode="decimal" autocomplete="off" aria-describedby="'+field+'-error"><span class="error" id="'+field+'-error"></span></div>'
@@ -172,12 +192,28 @@ function workspace() {
   ]
   const sections=content.map((html,i)=>'<section class="panel" id="section'+i+'"><h2 tabindex="-1" id="heading'+i+'">'+titles[i]+'</h2>'+html+'</section>')
   const controls='<div class="actions">'+button('back','Back',true)+button('next','Next')+button('preview','View summary',true)+'</div>'
-  root.innerHTML=guided?'<div class="guided">'+reference+'<p id="progress" class="steps" role="status"></p><div class="stepbar"><i id="bar"></i></div>'+sections.join('')+controls+'</div>':'<div class="workspace"><div>'+sections.slice(0,3).join('')+'</div><div>'+reference+sections[3]+'</div></div>'
+  root.innerHTML=guided?'<div class="guided">'+reference+'<p id="progress" class="steps" role="status"></p><div class="stepbar"><i id="bar"></i></div>'+sections.join('')+controls+'</div>':`<nav class="review-progress" aria-label="Estimate progress">
+    <a href="explore.html" id="progress-vehicle">Vehicle</a><span id="repair-progress">Repair</span><span id="cost-progress">Compare Costs</span>
+   </nav><section id="catalog-view"></section>
+   <div id="compare-view"><button type="button" class="catalog-back" id="browse-repairs">‹ Change repair</button>
+      ${sections[1]}<details class="dashboard-disclosure"><summary>About this repair</summary>${sections[0]}</details>
+      <details class="dashboard-disclosure" id="decision-tools"><summary>Questions and save</summary>${sections[2]}${sections[3]}</details>
+      ${reference}</div>`
   root.insertAdjacentHTML('afterbegin',`<nav class="source-links" aria-label="Review navigation">
     <a id="explore-return" href="explore.html">Back to vehicle explorer</a>
     <a id="alternate-review" href="${guided?'dashboard':'guided'}.html">${guided?'Switch to dashboard':'Switch to guided review'}</a>
     <a href="saved.html">View saved summary</a>
   </nav><label class="choice mode-switch"><input id="charge-mode" type="checkbox"> Review without an itemized breakdown</label>`)
+  if(!guided) {
+    const navigation=root.querySelector('nav[aria-label="Review navigation"]')
+    $('compare-view').append(navigation)
+    $('section1').append(root.querySelector('.mode-switch'))
+    const filter=$('repair')
+    filter.hidden=true
+    filter.labels[0].hidden=true
+    $('catalog-view').append($('section0').querySelector('.incident-picker'))
+    $('section0').querySelector('h2').hidden=true
+  }
   const incoming = item(lookup.get('repair'))?.id || (context.symptom ? 'symptom:'+context.symptom.id : '')
   draftIdentity = incoming || context.system || context.symptom
     ? [incoming,context.system?.id,context.symptom?.id].join('|') : ''
@@ -202,7 +238,8 @@ function workspace() {
     const heading = document.createElement('p')
     heading.className = 'note'
     heading.textContent = 'From Vehicle Explorer · ' + [context.system?.title,context.symptom?.title].filter(Boolean).join(' · ')
-    root.prepend(heading)
+    if(guided) root.prepend(heading)
+    else { heading.className='diagram-note'; $('compare-view').insertBefore(heading,$('section1')) }
   }
   $('charge-mode').addEventListener('change',update)
   $('alternate-review').addEventListener('click',()=>remember(true))
@@ -214,7 +251,8 @@ function workspace() {
     $('repair').value=id
     $('charge-mode').checked=true
     $('repair').dispatchEvent(new Event('change'))
-    $('repair').focus()
+    if(guided) $('repair').focus()
+    else showComparison(true)
   })
   $('repair').addEventListener('change',()=>{error('repair','');error('questions','');chooseRepair()})
   fields.forEach(f=>$(f).addEventListener('input',()=>{error(f,'');error('quotedTotalCents','');update()}))
@@ -235,6 +273,22 @@ function workspace() {
     catch {$('notice').textContent='Saving is unavailable. Your summary is still visible here.'}
   }
   chooseRepair(Array.isArray(draft?.questionIds) ? draft.questionIds : [])
+  if(!guided){
+    const catalogMain=document.createElement('div')
+    $('catalog-view').prepend(catalogMain)
+    picker=mountRepairPicker(catalogMain,catalog,vehicle.systems,context,id=>{
+      if($('repair').value!==id){
+        $('repair').value=id
+        $('repair').dispatchEvent(new Event('change'))
+      }
+      showComparison(true)
+    })
+    $('browse-repairs').onclick=()=>showCatalog(true)
+    $('progress-vehicle').href=$('explore-return').href
+    const contextualFallback=incoming.startsWith('symptom:')||incoming.startsWith('system:')
+    if(initial && (!context.system || draft || contextualFallback || lookup.get('resume')==='1')) showComparison()
+    else showCatalog()
+  }
   move(guided && draft?.mode===mode && Number.isInteger(draft.step) && draft.step>=0 && draft.step<=3 ? draft.step : 0,false)
 }
 function readSaved() {
