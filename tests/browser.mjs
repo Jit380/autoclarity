@@ -287,6 +287,40 @@ try {
    assert.equal(await page.locator('#decision-tools').getAttribute('open'),null)
    await audit()
  })
+ await test('Saved Estimate carries context into ZIP links and calculates savings only after scope confirmation',async()=>{
+   await visit('saved.html')
+   const record={schemaVersion:3,reviewMode:'learn',systemId:'brakes',symptomId:'',repairId:'brake-pad-replacement',
+     partsCents:null,laborCents:null,feeCents:null,quotedTotalCents:42000,questionIds:['labor-basis'],
+     decision:{vehicle:{year:'2020',make:'Toyota',model:'Camry'},
+       quotes:Array.from({length:2},()=>({total:'',scope:'',parts:'',warranty:''})),confirmed:false,flags:[]}}
+   await page.evaluate(([k,r])=>localStorage.setItem(k,JSON.stringify(r)),[key,record])
+   await page.reload()
+   await page.locator('#local-context').getByText(/2020 Toyota Camry.*Brake pad replacement.*420.00/).waitFor()
+   await page.locator('#local-zip').fill('0710x')
+   assert.equal(await page.locator('#local-searches').isVisible(),false)
+   assert.equal(await page.locator('#local-zip').getAttribute('aria-invalid'),'true')
+   await page.locator('#local-zip').fill('07103')
+   for (const id of ['local-shop-search','local-independent-search']) {
+     const url=new URL(await page.locator('#'+id).getAttribute('href'))
+     assert.equal(url.hostname,'www.google.com')
+     assert.match(url.searchParams.get('query'),/Brake pad replacement 2020 Toyota Camry near 07103/)
+   }
+   await page.getByRole('link',{name:'AAA local estimator',exact:true}).waitFor()
+   await page.getByText('Compare local quotes',{exact:true}).click()
+   await page.fill('#local-quote-1','350')
+   await page.fill('#local-quote-2','450')
+   assert.match(await page.locator('#local-result-1').innerText(),/Within the national reference range.*Confirm/)
+   await page.check('#local-match-1')
+   await page.check('#local-match-2')
+   assert.match(await page.locator('#local-result-1').innerText(),/Potential savings: \$70.00/)
+   assert.match(await page.locator('#local-result-2').innerText(),/\$56.00 above.*\$30.00 more/)
+   await page.setViewportSize({width:320,height:800})
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   await audit()
+   assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),record)
+   await click('clear')
+   assert.equal(await page.locator('#local-comparison').count(),0)
+ })
  await test('corrupt data, obsolete schema and blocked storage recovery',async()=>{
    for(const raw of ['{','{"schemaVersion":8}']){
      await page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,raw]);await visit('saved.html')

@@ -1,3 +1,4 @@
+import {mountLocalComparison} from './local-comparison.js'
 import {mountRepairPicker} from './repair-picker.js'
 import {mountPricing, decisionHtml, hasDecision, benchmarkSummary} from './pricing.js'
 import {addSystemRepairs, journeyLink, readDraft, saveDraft} from './journey.js'
@@ -313,10 +314,12 @@ function saved(message='') {
   const resume = hasRecord && record.schemaVersion>=2
     ? {resume:'1',repair:record.repairId,system:record.systemId,symptom:record.symptomId,mode:record.reviewMode} : {}
   root.innerHTML='<section class="panel prose"><p role="status" id="saved-status">'+message+'</p>'+
-    (problem?'<h2>Saved demo unavailable</h2><p>'+problem+'</p>':hasRecord?summary(record):'<h2>No saved estimate yet</h2><p>Review a fictional quote and choose Save demo estimate to find it here after refreshing.</p>')+
+    (problem?'<h2>Saved demo unavailable</h2><p>'+problem+'</p>':hasRecord?'<h2 class="visually-hidden">Estimate summary</h2>'+summary(record):'<h2>No saved estimate yet</h2><p>Review a fictional quote and choose Save demo estimate to find it here after refreshing.</p>')+
     '<div class="actions"><a class="button" href="'+journeyLink('dashboard',resume)+'">Open dashboard</a><a class="secondary" href="'+journeyLink('guided',resume)+'">Open guided review</a>'+
     (hasRecord?'<a href="'+journeyLink('explore',{system:record.systemId,symptom:record.symptomId})+'">Back to vehicle explorer</a>':'')+
-    (hasRecord||problem?button('clear','Clear saved estimate',true):'')+'</div></section>'
+    (hasRecord||problem?button('clear','Clear saved estimate',true):'')+'</div></section>'+
+    (hasRecord?'<section class="panel prose" id="local-comparison"></section>':'')
+  if(hasRecord) mountLocalComparison($('local-comparison'),record,item(record.repairId))
   if($('clear'))$('clear').onclick=()=>{
     try {localStorage.removeItem(key);saved('Saved estimate cleared.');root.querySelector('a').focus()}
     catch {$('saved-status').textContent='Browser storage is unavailable. Clearing failed.'}
