@@ -23,7 +23,19 @@
         54,
         60
       ],
-      "costSource": "https://consumer.ftc.gov/articles/0211-auto-repair-basics"
+      "costSource": "https://repairpal.com/estimator/cabin-air-filter-replacement-cost",
+      "price": {
+        "range": [
+          91,
+          114
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Passenger cabin filter only. Confirm filter type."
+      }
     },
     {
       "id": "wiper-blade-replacement",
@@ -81,7 +93,10 @@
         ],
         "publisher": "RepairPal",
         "updated": "September 3, 2026",
-        "checked": "December 7, 2026"
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Brake pads only. Confirm the axle and quantity. Compare a pads-and-rotors bundle separately."
       }
     },
     {
@@ -115,7 +130,10 @@
         ],
         "publisher": "RepairPal",
         "updated": "September 3, 2026",
-        "checked": "December 7, 2026"
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "12-volt starting/accessory battery service. Excludes traction-battery replacement."
       }
     },
     {
@@ -149,7 +167,401 @@
         ],
         "publisher": "RepairPal",
         "updated": "September 3, 2026",
-        "checked": "December 7, 2026"
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Engine intake filter. Cabin filter service has a separate reference."
+      }
+    },
+    {
+      "id": "brake-rotor-replacement",
+      "label": "Brake rotor replacement",
+      "meaning": "Rotors are the discs that the pads press against to slow the wheels.",
+      "parts": "Quoted rotors and any separately listed pads or hardware",
+      "labor": "Replacing the rotors and checking the brake assembly",
+      "source": "https://repairpal.com/estimator/brake-rotor-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/brake-rotor-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "brake-rotor-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          574,
+          698
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Rotor replacement. Confirm the axle, count, and whether pads or hardware are separate."
+      }
+    },
+    {
+      "id": "alternator-replacement",
+      "label": "Alternator replacement",
+      "meaning": "The alternator generates electricity while the engine runs and helps keep the battery charged.",
+      "parts": "Replacement alternator and any listed belt or hardware",
+      "labor": "Testing the charging system and replacing the alternator",
+      "source": "https://repairpal.com/estimator/alternator-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/alternator-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "alternator-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          809,
+          1088
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Alternator replacement only. Confirm exact scope and any bundled services."
+      }
+    },
+    {
+      "id": "starter-replacement",
+      "label": "Starter motor replacement",
+      "meaning": "The starter turns the engine so it can begin running.",
+      "parts": "Replacement starter and any listed hardware",
+      "labor": "Checking the starting circuit and fitting the starter",
+      "source": "https://repairpal.com/estimator/starter-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/starter-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "starter-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          565,
+          796
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Starter motor replacement only. Confirm exact scope and any bundled services."
+      }
+    },
+    {
+      "id": "oil-change",
+      "label": "Engine oil and filter change",
+      "meaning": "Fresh engine oil lubricates moving parts. The oil filter catches debris in the oil.",
+      "parts": "Specified oil and an oil filter",
+      "labor": "Draining the old oil, replacing the filter and refilling",
+      "source": "https://repairpal.com/estimator/oil-change-cost",
+      "costSource": "https://repairpal.com/estimator/oil-change-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "oil-change-scope"
+      ],
+      "price": {
+        "range": [
+          160,
+          188
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Engine oil and filter change only. Confirm exact scope and any bundled services."
+      }
+    },
+    {
+      "id": "spark-plug-replacement",
+      "label": "Spark plug replacement",
+      "meaning": "Spark plugs ignite the air-fuel mixture in a gasoline engine.",
+      "parts": "Replacement plugs and any separately quoted ignition parts",
+      "labor": "Accessing the plugs and replacing the specified set",
+      "source": "https://repairpal.com/estimator/spark-plug-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/spark-plug-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "spark-plug-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          288,
+          399
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Spark plug replacement only. Confirm exact scope and any bundled services."
+      }
+    },
+    {
+      "id": "transmission-fluid-change",
+      "label": "Transmission fluid change",
+      "meaning": "Transmission fluid lubricates and cools parts and can transmit hydraulic pressure in an automatic transmission.",
+      "parts": "Manufacturer-specified fluid and a filter or gasket if included",
+      "labor": "Draining and refilling or performing the specified service",
+      "source": "https://repairpal.com/estimator/transmission-fluid-change-cost",
+      "costSource": "https://repairpal.com/estimator/transmission-fluid-change-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "transmission-fluid-change-scope"
+      ],
+      "price": {
+        "range": [
+          294,
+          356
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Fluid service only. Confirm procedure, filter, fluid and quantity."
+      }
+    },
+    {
+      "id": "radiator-replacement",
+      "label": "Radiator replacement",
+      "meaning": "A radiator transfers heat from the coolant to the surrounding air.",
+      "parts": "Replacement radiator, coolant and any listed hoses",
+      "labor": "Replacing the radiator, refilling and checking for leaks",
+      "source": "https://repairpal.com/estimator/radiator-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/radiator-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "radiator-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          1368,
+          1550
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Radiator replacement only. Confirm exact scope and any bundled services."
+      }
+    },
+    {
+      "id": "water-pump-replacement",
+      "label": "Water pump replacement",
+      "meaning": "The water pump circulates coolant through the engine and cooling system.",
+      "parts": "Replacement pump, seals and coolant if included",
+      "labor": "Accessing the pump, replacing it and checking the cooling system",
+      "source": "https://repairpal.com/estimator/water-pump-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/water-pump-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "water-pump-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          891,
+          1135
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Water pump replacement only. Confirm exact scope and any bundled services."
+      }
+    },
+    {
+      "id": "suspension-shock-or-strut-replacement",
+      "label": "Shock or strut replacement",
+      "meaning": "Shocks and struts control bouncing. Struts also form part of the suspension structure.",
+      "parts": "The quoted shocks or struts and any included mounts",
+      "labor": "Removing and fitting the specified assembly",
+      "source": "https://repairpal.com/estimator/suspension-shock-or-strut-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/suspension-shock-or-strut-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "suspension-shock-or-strut-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          1144,
+          1348
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Verify whether the quote covers shocks or struts, how many corners, and whether alignment is included."
+      }
+    },
+    {
+      "id": "wheel-alignment",
+      "label": "Wheel alignment",
+      "meaning": "An alignment measures and adjusts wheel angles to the vehicle specification where adjustment is possible.",
+      "parts": "Typically a service charge, with any needed parts quoted separately",
+      "labor": "Measuring wheel angles and making supported adjustments",
+      "source": "https://repairpal.com/estimator/wheel-alignment-cost",
+      "costSource": "https://repairpal.com/estimator/wheel-alignment-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "wheel-alignment-scope"
+      ],
+      "price": {
+        "range": [
+          186,
+          273
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Alignment service. Confirm the wheels included and any corrective repairs."
+      }
+    },
+    {
+      "id": "tire-replacement",
+      "label": "Tire replacement",
+      "meaning": "Tires connect the vehicle to the road. Confirm the fit and specifications with the shop.",
+      "parts": "Specified tire size, quantity and model",
+      "labor": "Mounting and balancing the quoted tires",
+      "source": "https://autoclubsouth.aaa.com/Automotive/auto_maintenance_text.aspx?section=Tires",
+      "costSource": "https://autoclubsouth.aaa.com/Automotive/auto_maintenance_text.aspx?section=Tires",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "tire-replacement-scope"
+      ]
+    },
+    {
+      "id": "oxygen-sensor-replacement",
+      "label": "Oxygen sensor replacement",
+      "meaning": "An oxygen sensor monitors oxygen in the exhaust to help the vehicle manage fuel and emissions.",
+      "parts": "The specific sensor identified by the shop",
+      "labor": "Testing before access and replacement of the sensor",
+      "source": "https://repairpal.com/estimator/oxygen-sensor-replacement-cost",
+      "costSource": "https://repairpal.com/estimator/oxygen-sensor-replacement-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "oxygen-sensor-replacement-scope"
+      ],
+      "price": {
+        "range": [
+          440,
+          523
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Oxygen sensor replacement only. Confirm exact scope and any bundled services."
+      }
+    },
+    {
+      "id": "check-engine-light-diagnosis-testing",
+      "label": "Check-engine-light diagnosis",
+      "meaning": "Diagnosis is the technician’s work to identify why the warning light appeared. It can include more than reading a fault code.",
+      "parts": "Ask before approving any parts after diagnosis",
+      "labor": "Reading fault codes and performing relevant checks or tests",
+      "source": "https://repairpal.com/estimator/check-engine-light-diagnosis-testing-cost",
+      "costSource": "https://repairpal.com/estimator/check-engine-light-diagnosis-testing-cost",
+      "reviewed": "2026-12-07",
+      "review": "Source scope and limits checked",
+      "questions": [
+        "labor-basis",
+        "evidence",
+        "warranty",
+        "approval-limit",
+        "diagnostic-charge",
+        "check-engine-light-diagnosis-testing-scope"
+      ],
+      "price": {
+        "range": [
+          125,
+          183
+        ],
+        "publisher": "RepairPal",
+        "updated": "September 3, 2026",
+        "checked": "December 7, 2026",
+        "geography": "United States · general reference",
+        "limitations": "Vehicle and location vary. Excludes taxes, fees and related repairs.",
+        "scope": "Diagnostic testing only. Parts and any subsequent repair are separate."
       }
     }
   ],
@@ -163,7 +575,20 @@
     "diagnostic-charge": "Will I owe a diagnostic charge if I have the repair completed somewhere else?",
     "axle-scope": "Does the quote cover pads only, or rotors too?",
     "battery-service": "Is a battery test or registration billed separately?",
-    "filter-type": "Can you confirm this is the engine filter, rather than the cabin filter?"
+    "filter-type": "Can you confirm this is the engine filter, rather than the cabin filter?",
+    "brake-rotor-replacement-scope": "Which axle is included, and are the pads quoted separately?",
+    "alternator-replacement-scope": "What charging-system test points to the alternator?",
+    "starter-replacement-scope": "Did you rule out the battery and cable connections?",
+    "oil-change-scope": "What oil specification and quantity are included?",
+    "spark-plug-replacement-scope": "How many plugs are included, and are coils separate?",
+    "transmission-fluid-change-scope": "Is the quote for a drain and fill, fluid exchange, or additional work?",
+    "radiator-replacement-scope": "Does the amount include coolant or any separate hoses?",
+    "water-pump-replacement-scope": "Is a timing belt or other access-related work part of this quote?",
+    "suspension-shock-or-strut-replacement-scope": "Which corners are included, and is alignment separate?",
+    "wheel-alignment-scope": "Which wheels are adjusted, and can I see the before-and-after readings?",
+    "tire-replacement-scope": "Does the price cover each tire, and are mounting, balancing and disposal included?",
+    "oxygen-sensor-replacement-scope": "Which sensor is quoted and what inspection verified the fault?",
+    "check-engine-light-diagnosis-testing-scope": "What tests are included and will any repair be quoted separately?"
   },
   "questionSources": {
     "approval-limit": "https://consumer.ftc.gov/articles/0211-auto-repair-basics",

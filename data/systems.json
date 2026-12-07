@@ -9,7 +9,11 @@
       "work": "The shop may read fault codes, reproduce the concern and test the systems indicated by its findings.",
       "ask": "What did you test after reading the fault code?",
       "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
-      "repairs": [],
+      "repairs": [
+        "oil-change",
+        "spark-plug-replacement",
+        "check-engine-light-diagnosis-testing"
+      ],
       "positions": {
         "side": [
           76,
@@ -30,7 +34,9 @@
       "work": "A technician may check for leaks, inspect the fluid where applicable and reproduce the shifting concern.",
       "ask": "Does the quote cover inspection, service or replacement?",
       "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
-      "repairs": [],
+      "repairs": [
+        "transmission-fluid-change"
+      ],
       "positions": {
         "side": [
           61,
@@ -52,7 +58,8 @@
       "ask": "Does this cover one axle, and are rotors included?",
       "source": "https://www.aaa.com/autorepair/articles/how-much-to-replace-brake-pads",
       "repairs": [
-        "brake-pad-replacement"
+        "brake-pad-replacement",
+        "brake-rotor-replacement"
       ],
       "positions": {
         "side": [
@@ -74,7 +81,9 @@
       "work": "The shop may inspect the dampers and mounts for wear and quote alignment separately if needed.",
       "ask": "Which corners are included and will you check the alignment?",
       "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
-      "repairs": [],
+      "repairs": [
+        "suspension-shock-or-strut-replacement"
+      ],
       "positions": {
         "side": [
           24,
@@ -96,7 +105,9 @@
       "ask": "What were the battery and charging test results?",
       "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
       "repairs": [
-        "battery-replacement"
+        "battery-replacement",
+        "alternator-replacement",
+        "starter-replacement"
       ],
       "positions": {
         "side": [
@@ -118,7 +129,10 @@
       "work": "A technician may check the coolant level, hoses and radiator and pressure-test the system as appropriate.",
       "ask": "Where did you find the leak and which parts does the quote cover?",
       "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
-      "repairs": [],
+      "repairs": [
+        "radiator-replacement",
+        "water-pump-replacement"
+      ],
       "positions": {
         "side": [
           92,
@@ -139,7 +153,9 @@
       "work": "A shop may inspect pipes, joints and mounting points before identifying the section that needs work.",
       "ask": "Which section failed, and can it be replaced separately?",
       "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
-      "repairs": [],
+      "repairs": [
+        "oxygen-sensor-replacement"
+      ],
       "positions": {
         "side": [
           11,
@@ -160,7 +176,9 @@
       "work": "The shop may measure wear, check pressures and test wheel balance. Tire replacement is a separate quote item.",
       "ask": "Does this price include mounting and balancing?",
       "source": "https://autoclubsouth.aaa.com/Automotive/auto_maintenance_text.aspx?section=Tires",
-      "repairs": [],
+      "repairs": [
+        "tire-replacement"
+      ],
       "positions": {
         "side": [
           24,
@@ -181,7 +199,9 @@
       "work": "A technician may check for play and measure wheel angles before quoting an adjustment or a part.",
       "ask": "Is this quote for alignment alone, or a steering repair too?",
       "source": "https://member.acg.aaa.com/content/dam/acg/pdfs/driving-safety/distance-learning/car-care-and-maintenance/Vehicle_Maintenance_Checklist.pdf",
-      "repairs": [],
+      "repairs": [
+        "wheel-alignment"
+      ],
       "positions": {
         "side": [
           65,

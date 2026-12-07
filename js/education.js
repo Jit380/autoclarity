@@ -6,7 +6,7 @@ export function repairOptions(catalog) {
   ).join('')
 }
 
-export function costGuide(repair) {
+export function costGuide(repair,showPrice=true) {
   if (!repair) return '<p>Choose a repair to see what the shop might itemize.</p>'
   return `<h3>What can make up the quote</h3>
     <ul class="cost-guide">
@@ -14,7 +14,7 @@ export function costGuide(repair) {
       <li><strong>Labor</strong> · ${repair.labor}</li>
       <li><strong>Other charges</strong> · Ask whether diagnosis, taxes, fees or related work are included or listed separately.</li>
     </ul>
-    ${priceContext(repair)}
+    ${showPrice ? priceContext(repair) : ''}
     <p>Ask for the repair scope and a written breakdown before comparing quotes.</p>
     <div class="source-links"><a href="${repair.costSource}">Repair cost reference</a>
     <a href="${ftc}">FTC guidance on written estimates</a></div>`

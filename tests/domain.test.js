@@ -22,3 +22,19 @@ test('quote-only record keeps unknown amounts distinct from confirmed zero',()=>
   assert.equal(validRecord({...record,reviewMode:'itemized'},catalog),false)
   assert.equal(validRecord({...record,quotedTotalCents:-1},catalog),false)
 })
+
+import {compareRange, comparableLow} from '../js/price-logic.js'
+test('range comparison reports the distance to the relevant edge in cents',()=>{
+  assert.deepEqual(compareRange(42000,[335,394]),{position:'above',difference:2600})
+  assert.deepEqual(compareRange(31000,[335,394]),{position:'below',difference:2500})
+  assert.deepEqual(compareRange(39400,[335,394]),{position:'within',difference:0})
+  assert.equal(compareRange(null,[335,394]),null)
+  assert.equal(compareRange(40000,undefined),null)
+})
+test('lowest requires confirmed scope and valid amounts',()=>{
+  const q=[{total:42000,scope:'front pads'},{total:36000,scope:'front pads'}]
+  assert.equal(comparableLow(q,false),null)
+  assert.equal(comparableLow(q,true),1)
+  assert.equal(comparableLow([q[0],{...q[1],scope:''}],true),null)
+  assert.equal(comparableLow([q[0],q[0]],true),-1)
+})
