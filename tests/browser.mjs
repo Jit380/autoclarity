@@ -353,6 +353,23 @@ try {
    await visit('saved.html');await page.getByText('Saved demo unavailable').waitFor();await click('clear')
    assert.match(await page.locator('#saved-status').innerText(),/failed/)
  })
+ await test('keyboard Retry after a failed catalog load keeps focus on Dashboard and Saved estimate',async()=>{
+   const focused=()=>page.evaluate(()=>document.activeElement?.id || document.activeElement?.tagName)
+   for(const [file,heading] of [['dashboard.html','picker-title'],['saved.html','H2'],['guided.html','heading0']]){
+     await page.route('**/data/repairs.json',r=>r.abort())
+     await visit(file);await page.locator('#retry').waitFor()
+     await tabTo('#retry');await page.keyboard.press('Enter')
+     await page.getByText('Repair information still could not load. Check your connection, then retry.').waitFor()
+     assert.equal(await page.locator('[role="alert"]').count(),1)
+     assert.equal(await focused(),'retry')
+     await page.unroute('**/data/repairs.json')
+     await page.keyboard.press('Enter')
+     await page.waitForFunction(()=>!document.querySelector('#retry'))
+     assert.equal(await focused(),heading,file)
+   }
+   await visit('dashboard.html');await page.locator('#picker-title').waitFor()
+   assert.equal(await focused(),'BODY')
+ })
  await test('catalog recovery and second repair',async()=>{
    await page.route('**/data/repairs.json',r=>r.abort())
    await visit('dashboard.html');await page.locator('#retry').waitFor()
