@@ -344,6 +344,30 @@ try {
    await click('clear')
    assert.equal(await page.locator('#local-comparison').count(),0)
  })
+ await test('pasted ZIP values are checked in full on Dashboard and Saved Estimate',async()=>{
+   const paste=async value=>{await page.locator('#local-zip').fill('');await page.locator('#local-zip').focus();await page.keyboard.insertText(value)}
+   const record={schemaVersion:2,reviewMode:'learn',systemId:'brakes',symptomId:'',repairId:'brake-pad-replacement',
+     partsCents:null,laborCents:null,feeCents:null,quotedTotalCents:42000,questionIds:['labor-basis']}
+   for(const file of ['dashboard.html?mode=learn&repair=brake-pad-replacement','saved.html']){
+     if(file==='saved.html')await page.evaluate(([k,r])=>localStorage.setItem(k,JSON.stringify(r)),[key,record])
+     else await page.evaluate(k=>localStorage.removeItem(k),key)
+     await visit(file);await page.locator('#local-zip').waitFor()
+     for(const bad of ['071031','07103-1234','071031234']){
+       await paste(bad)
+       assert.equal(await page.inputValue('#local-zip'),bad)
+       assert.equal(await page.locator('#local-searches').isVisible(),false,bad)
+       assert.equal(await page.locator('#local-zip').getAttribute('aria-invalid'),'true')
+       assert.equal(await page.locator('#local-zip-help').innerText(),'Enter exactly five digits.')
+     }
+     await paste('07103')
+     assert.equal(await page.locator('#local-zip').getAttribute('aria-invalid'),'false')
+     const url=new URL(await page.locator('#local-shop-search').getAttribute('href'))
+     assert.match(url.searchParams.get('query'),/Brake pad replacement.*near 07103$/)
+     const stored=await page.evaluate(k=>localStorage.getItem(k),key)
+     assert.ok(!String(stored).includes('07103'))
+   }
+   await page.evaluate(k=>localStorage.removeItem(k),key)
+ })
  await test('corrupt data, obsolete schema and blocked storage recovery',async()=>{
    for(const raw of ['{','{"schemaVersion":8}']){
      await page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,raw]);await visit('saved.html')

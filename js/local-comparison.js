@@ -8,7 +8,7 @@ export function mountLocalDiscovery(host) {
   const find = id => host.querySelector('#'+id)
   host.innerHTML = `
     <label for="local-zip">Five-digit ZIP code</label>
-    <input id="local-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="local-zip-help" placeholder="e.g. 07103">
+    <input id="local-zip" inputmode="numeric" autocomplete="postal-code" aria-describedby="local-zip-help" placeholder="e.g. 07103">
     <p id="local-zip-help" class="diagram-note" role="status">ZIP is used for map searches and stays out of your saved estimate.</p>
     <div class="source-links" id="local-searches" hidden>
       <a id="local-shop-search">Find nearby shops for this repair</a>
