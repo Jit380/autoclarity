@@ -30,6 +30,7 @@ async function tabTo(selector,back=false){
  }
  throw new Error('Keyboard route unreachable: '+selector)
 }
+async function clearSaved(){await page.locator('#clear').click();await page.locator('#confirm-clear').click()}
 const row = id => '[data-repair-id="'+id+'"]'
 async function chooseDashboard(id) {
   await page.locator('#catalog-view').waitFor({state:'attached'})
@@ -91,7 +92,7 @@ try {
      assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),fixture)
      const txt=await page.locator('#app').innerText()
      for(const value of ['Cabin air filter replacement','$48.00','$108.00','$8.00','$164.00','How did you calculate the labor charge?','Will you contact me for approval','Will I owe a diagnostic charge'])assert.ok(txt.includes(value),value)
-     await click('clear');await page.reload();await page.getByText('No saved estimate yet').waitFor()
+     await clearSaved();await page.reload();await page.getByText('No saved estimate yet').waitFor()
    })
    await test(mode+' keyboard-only journey, reverse focus, save and retrieval',async()=>{
      await visit(mode+'.html')
@@ -107,7 +108,8 @@ try {
      await tabTo('[value="labor-basis"]');await page.keyboard.press('Space')
      if(guided)await act('#next')
      await act('#save');await page.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('saved'))
-     await page.reload();await act('header nav a[href="saved.html"]');await page.locator('#clear').waitFor();await act('#clear')
+     await page.reload();await act('header nav a[href="saved.html"]');await page.locator('#clear').waitFor();await act('#clear');await tabTo('#confirm-clear',true);await page.keyboard.press('Enter')
+     await page.getByText('Saved estimate cleared.').waitFor()
    })
    await test(mode+' viewport widths and automated accessibility',async()=>{
      await visit(mode+'.html');await page.locator(mode==='dashboard'?'#picker-title':'#repair').waitFor()
@@ -210,7 +212,7 @@ try {
      assert.equal(await page.inputValue('#quotedTotalCents'),'310')
      assert.ok(await page.locator('[value="axle-scope"]').isChecked())
      await page.locator('header nav a[href="saved.html"]').click()
-     await page.locator('#clear').click()
+     await clearSaved()
    }
  })
  await test('system without a priced repair and symptom-only route reach education without guessing a repair',async()=>{
@@ -280,7 +282,7 @@ try {
      await visit('saved.html')
      await page.getByText('2020 Toyota Camry',{exact:true}).waitFor()
      await page.getByText('Quote 2 is the lowest comparable entered total.',{exact:true}).waitFor()
-     await click('clear')
+     await clearSaved()
      await page.evaluate(()=>sessionStorage.clear())
    }
  })
@@ -341,16 +343,41 @@ try {
    await page.reload()
    await page.getByText('Charges match the quoted total.',{exact:true}).waitFor()
    assert.equal(await page.getByText('Ask for a written breakdown to reconcile charges.',{exact:true}).count(),0)
-   await click('clear')
+   await clearSaved()
    assert.equal(await page.locator('#local-comparison').count(),0)
+ })
+ await test('Clear saved estimate asks first, cancels safely and confirms by keyboard',async()=>{
+   await page.evaluate(([k,r])=>localStorage.setItem(k,JSON.stringify(r)),[key,fixture])
+   await visit('saved.html')
+   await page.locator('#clear').focus();await page.keyboard.press('Enter')
+   await page.locator('#clear-confirm').getByText('Clear the saved estimate from this browser?').waitFor()
+   assert.equal(await page.locator('#cancel-clear').evaluate(el=>el===document.activeElement),true)
+   assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),fixture)
+   await audit()
+   await page.keyboard.press('Enter')
+   assert.equal(await page.locator('#clear-confirm').count(),0)
+   assert.equal(await page.locator('#clear').evaluate(el=>el===document.activeElement),true)
+   await page.keyboard.press('Enter');await page.keyboard.press('Escape')
+   assert.equal(await page.locator('#clear').evaluate(el=>el===document.activeElement),true)
+   await page.reload()
+   assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),fixture)
+   assert.ok((await page.locator('#app').innerText()).includes('Cabin air filter replacement'))
+   await page.locator('#clear').focus();await page.keyboard.press('Enter')
+   await page.keyboard.press('Shift+Tab');await page.keyboard.press('Enter')
+   await page.getByText('No saved estimate yet').waitFor()
+   assert.equal(await page.locator('#saved-status').innerText(),'Saved estimate cleared.')
+   await page.reload()
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null)
+   await page.getByText('No saved estimate yet').waitFor()
  })
  await test('corrupt data, obsolete schema and blocked storage recovery',async()=>{
    for(const raw of ['{','{"schemaVersion":8}']){
      await page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,raw]);await visit('saved.html')
-     await page.getByText('Saved demo unavailable').waitFor();await click('clear')
+     await page.getByText('Saved demo unavailable').waitFor();await clearSaved()
+     await page.getByText('No saved estimate yet').waitFor();assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null)
    }
    await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw Error('Disabled')}})})
-   await visit('saved.html');await page.getByText('Saved demo unavailable').waitFor();await click('clear')
+   await visit('saved.html');await page.getByText('Saved demo unavailable').waitFor();await clearSaved()
    assert.match(await page.locator('#saved-status').innerText(),/failed/)
  })
  await test('catalog recovery and second repair',async()=>{
