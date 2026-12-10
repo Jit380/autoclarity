@@ -320,10 +320,26 @@ function saved(message='') {
     (hasRecord||problem?button('clear','Clear saved estimate',true):'')+'</div></section>'+
     (hasRecord?'<section class="panel prose" id="local-comparison"></section>':'')
   if(hasRecord) mountLocalComparison($('local-comparison'),record,item(record.repairId))
-  if($('clear'))$('clear').onclick=()=>{
+  if($('clear'))$('clear').onclick=confirmClear
+}
+function confirmClear() {
+  const clear=$('clear')
+  const box=document.createElement('div')
+  box.id='clear-confirm'
+  box.setAttribute('role','group')
+  box.setAttribute('aria-labelledby','clear-question')
+  box.innerHTML='<p id="clear-question"><strong>Clear the saved estimate from this browser?</strong> This cannot be undone.</p>'+
+    '<div class="actions">'+button('confirm-clear','Yes, clear it')+button('cancel-clear','Keep estimate',true)+'</div>'
+  clear.hidden=true
+  clear.closest('.actions').after(box)
+  const close=()=>{box.remove();clear.hidden=false;clear.focus()}
+  $('cancel-clear').onclick=close
+  box.addEventListener('keydown',event=>{if(event.key==='Escape')close()})
+  $('confirm-clear').onclick=()=>{
     try {localStorage.removeItem(key);saved('Saved estimate cleared.');root.querySelector('a').focus()}
-    catch {$('saved-status').textContent='Browser storage is unavailable. Clearing failed.'}
+    catch {close();$('saved-status').textContent='Browser storage is unavailable. Clearing failed.'}
   }
+  $('cancel-clear').focus()
 }
 async function start(){
   try {
