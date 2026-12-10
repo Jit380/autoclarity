@@ -341,7 +341,16 @@ function confirmClear() {
   }
   $('cancel-clear').focus()
 }
-async function start(){
+function focusRecovered() {
+  const visible = el => el && !el.hidden && el.getBoundingClientRect().width > 1
+  const target = [...root.querySelectorAll('#picker-title, h2')].find(visible) || document.querySelector('main h1')
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex','-1')
+  target.focus()
+}
+let loading = false
+async function start(retried=false){
+  if (loading) return
+  loading = true
   try {
     const [repairsResponse,vehicleResponse]=await Promise.all([fetch('data/repairs.json'),fetch('data/systems.json')])
     if(!repairsResponse.ok || !vehicleResponse.ok)throw new Error()
@@ -355,7 +364,12 @@ async function start(){
     if(mode==='saved') saved()
     else if(mode==='explore') renderExplorer(root,catalog,vehicle,lookup)
     else workspace()
-  } catch {root.innerHTML='<p role="alert">Repair information could not load.</p>'+button('retry','Retry');$('retry').onclick=start}
+    if(retried) focusRecovered()
+  } catch {
+    root.innerHTML='<p role="alert">'+(retried?'Repair information still could not load. Check your connection, then retry.':'Repair information could not load.')+'</p>'+button('retry','Retry')
+    $('retry').onclick=()=>start(true)
+    if(retried) $('retry').focus()
+  } finally {loading = false}
 }
 document.querySelector('nav a[href="'+mode+'.html"]')?.setAttribute('aria-current','page')
 start()
