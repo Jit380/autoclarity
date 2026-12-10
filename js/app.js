@@ -88,9 +88,8 @@ function update() {
   $('known-charges').setAttribute('aria-expanded',String(showKnownCharges))
   $('known-charges').textContent=showKnownCharges?'Hide itemized calculator':'Advanced · Itemized calculator'
   $('charge-guide').hidden=!learning()
-  $('save-partial').hidden=false
   $('charge-guide').querySelector('div').innerHTML=costGuide(repair(),false)
-  $('save-controls').hidden=learning()
+  $('save-controls').hidden=!guided && learning()
   const params = {from:mode, system:context.system?.id || vehicle.systems.find(system=>system.repairs.includes(r.repairId))?.id,
     symptom:context.symptom?.id, view:lookup.get('view')==='top'?'top':null}
   $('explore-return').href=journeyLink('explore',params).replaceAll('&amp;','&')
@@ -190,7 +189,8 @@ function workspace() {
     '<label for="repair">Repair on the quote</label><select id="repair" aria-describedby="repair-error">'+repairOptions(catalog)+'</select><span id="repair-error" class="error"></span><div id="meaning"></div><details class="incident-picker"><summary>Start with a symptom or service clue</summary><p>A symptom can have several causes.</p><div id="clues">'+catalog.repairs.filter(r=>r.clue).map(r=>'<button type="button" class="secondary" data-repair="'+r.id+'">'+r.clue+'</button>').join('')+'</div></details>',
     '<div id="pricing"></div><details id="charge-guide" hidden><summary>What this quote may include</summary><div></div></details><p><button type="button" class="secondary" id="known-charges" aria-controls="charge-inputs"></button></p><div class="amounts"><div id="charge-inputs" class="amounts">'+fields.slice(0,3).map(amountField).join('')+'</div>'+amountField(fields[3],3)+'</div><p class="note" id="difference" aria-live="polite"></p>',
     '<p>Choose questions for your mechanic.</p><div id="choices"></div><p><a href="https://consumer.ftc.gov/articles/0211-auto-repair-basics">FTC guidance on questions to ask</a></p><p class="error" id="questions-error"></p>',
-    '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><div id="save-controls"><p>Saving replaces the review stored on this browser.</p>'+button('save','Save demo estimate')+'</div>'+button('save-partial','Save quote summary')+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a>'
+    '<div id="summary"></div><div class="actions">'+[0,1,2].map((i)=>button('edit'+i,'Edit '+['repair','charges','questions'][i],true)).join('')+'</div><div id="save-controls"><p>Saving replaces the review stored on this browser.</p>'+button('save',guided?'Save estimate':'Save demo estimate')+'</div>'+
+    (guided?'':button('save-partial','Save quote summary'))+'<p id="notice" role="status"></p><a href="saved.html">Open saved estimate</a>'
   ]
   const sections=content.map((html,i)=>'<section class="panel" id="section'+i+'"><h2 tabindex="-1" id="heading'+i+'">'+titles[i]+'</h2>'+html+'</section>')
   const controls='<div class="actions">'+button('back','Back',true)+button('next','Next')+button('preview','View summary',true)+'</div>'
@@ -265,14 +265,18 @@ function workspace() {
     $('preview').onclick=()=>move(3)
   }
   for(let i=0;i<3;i++) $('edit'+i).onclick=()=>move(i)
-  $('save').onclick=$('save-partial').onclick=event=>{
-    if (event.currentTarget.id==='save-partial') $('charge-mode').checked=true
+  function saveEstimate() {
     update()
     for(let i=0;i<3;i++) if(!validate(i)) return
     const record=current()
     if (!validRecord(record,catalog)) return
     try {localStorage.setItem(key,JSON.stringify(record));$('notice').textContent='Demo estimate saved on this browser.'}
     catch {$('notice').textContent='Saving is unavailable. Your summary is still visible here.'}
+  }
+  $('save').onclick=saveEstimate
+  if(!guided) $('save-partial').onclick=()=>{
+    $('charge-mode').checked=true
+    saveEstimate()
   }
   chooseRepair(Array.isArray(draft?.questionIds) ? draft.questionIds : [])
   if(!guided){
@@ -314,7 +318,7 @@ function saved(message='') {
   const resume = hasRecord && record.schemaVersion>=2
     ? {resume:'1',repair:record.repairId,system:record.systemId,symptom:record.symptomId,mode:record.reviewMode} : {}
   root.innerHTML='<section class="panel prose"><p role="status" id="saved-status">'+message+'</p>'+
-    (problem?'<h2>Saved demo unavailable</h2><p>'+problem+'</p>':hasRecord?'<h2 class="visually-hidden">Estimate summary</h2>'+summary(record):'<h2>No saved estimate yet</h2><p>Review a fictional quote and choose Save demo estimate to find it here after refreshing.</p>')+
+    (problem?'<h2>Saved demo unavailable</h2><p>'+problem+'</p>':hasRecord?'<h2 class="visually-hidden">Estimate summary</h2>'+summary(record):'<h2>No saved estimate yet</h2><p>Save an estimate from the review to find it here after refreshing.</p>')+
     '<div class="actions"><a class="button" href="'+journeyLink('dashboard',resume)+'">Open dashboard</a><a class="secondary" href="'+journeyLink('guided',resume)+'">Open guided review</a>'+
     (hasRecord?'<a href="'+journeyLink('explore',{system:record.systemId,symptom:record.symptomId})+'">Back to vehicle explorer</a>':'')+
     (hasRecord||problem?button('clear','Clear saved estimate',true):'')+'</div></section>'+
