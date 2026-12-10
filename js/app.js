@@ -54,8 +54,9 @@ function journeyContext(record) {
   return [system?.title, symptom?.title].filter(Boolean).join(' · ')
 }
 function reconcile(r) {
-  if (r.reviewMode === 'learn') return 'Ask for a written breakdown to reconcile charges.'
-  if (fields.some(f=>r[f]===null)) return 'Enter all four amounts to compare your figures. Leave an unknown amount blank and use $0 only for a confirmed zero charge.'
+  if (fields.some(f=>r[f]===null)) return r.reviewMode === 'learn'
+    ? 'Ask for a written breakdown to reconcile charges.'
+    : 'Enter all four amounts to compare your figures. Leave an unknown amount blank and use $0 only for a confirmed zero charge.'
   const difference = total(r)-r.quotedTotalCents
   if (!difference) return 'Charges match the quoted total.'
   return money(Math.abs(difference))+' '+(difference<0?'below':'above')+' the quote. Check for a missing charge or entry error.'
@@ -286,8 +287,7 @@ function workspace() {
     })
     $('browse-repairs').onclick=()=>showCatalog(true)
     $('progress-vehicle').href=$('explore-return').href
-    const contextualFallback=incoming.startsWith('symptom:')||incoming.startsWith('system:')
-    if(initial && (!context.system || draft || contextualFallback || lookup.get('resume')==='1')) showComparison()
+    if(initial) showComparison()
     else showCatalog()
   }
   move(guided && draft?.mode===mode && Number.isInteger(draft.step) && draft.step>=0 && draft.step<=3 ? draft.step : 0,false)

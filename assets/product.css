@@ -138,6 +138,7 @@ input[type=checkbox] { accent-color: var(--link); }
   .vehicle-stage img { min-height: 188px; }
   .vehicle-stage .part-marker { width: 26px; height:26px; min-height:26px; font-size:.76rem; }
   .system-key { grid-template-columns:1fr 1fr; }
+  .system-key button { min-height:44px; }
 }
 
 #app > .symptom-section { margin: 18px 0 26px; padding-top: 16px; }
@@ -161,6 +162,15 @@ nav[aria-label="Review navigation"] { margin-bottom: 16px }
 .quote-table table { width:100%; border-collapse:collapse; min-width:530px; text-align:left }
 .quote-table th,.quote-table td { padding:5px; vertical-align:top }
 .quote-table input,.quote-table select { min-width:88px }
+.quote-field-label { display:none }
+@media(max-width:700px) {
+  .quote-table table, .quote-table tbody { display:block; min-width:0 }
+  .quote-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .quote-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--line); padding-block:6px }
+  .quote-table th { grid-column:1/-1 }
+  .quote-field-label { display:block; margin-bottom:4px }
+  .quote-table input,.quote-table select { min-width:0; width:100% }
+}
 .option-list { display:block }
 .option-list dt { font-weight:650; border:0 }
 .option-list dd { text-align:left; color:var(--subtle); padding-top:0 }

@@ -25,7 +25,7 @@ export function priceContext(repair) {
   return `<div class="price-context">
     <strong>$${range[0].toLocaleString('en-US')}–$${range[1].toLocaleString('en-US')}</strong>
     <span>Published U.S. range · ${repair.label}</span>
-    <p>Vehicle and location vary. Before taxes, fees and related work.</p>
+    <p>This national benchmark is one published reference. Vehicle, location and repair scope can shift the range. Taxes, fees and related work are excluded.</p>
     <details><summary>Source and limits</summary>
     <p><a href="${repair.costSource}">${publisher}</a> · updated ${updated} · checked ${checked}. Year, make, model, ZIP and shop affect pricing. The range is educational.</p>
     <p>${repair.price.scope || ''}</p></details>

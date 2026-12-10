@@ -16,6 +16,13 @@ export function hasDecision(data) {
   return !!data && (Object.values(data.vehicle).some(Boolean) || data.quotes.some(q=>Object.values(q).some(Boolean)) || data.flags.length>0)
 }
 
+function scopesDiffer([first, second]) {
+  const normalize = scope => scope?.trim().replace(/\s+/g, ' ').toLowerCase()
+  const left = normalize(first?.scope)
+  const right = normalize(second?.scope)
+  return Boolean(left && right && left !== right)
+}
+
 function resultText(comparison) {
   return comparison.position==='within'?'Within the published range.'
     : `${money(comparison.difference)} ${comparison.position} the published range.`
@@ -33,8 +40,11 @@ export function decisionHtml(data) {
   for(const [i,q] of (data.quotes||[]).entries()){
     if(q.total!=='' || q.scope) lines.push(`Quote ${i+1} · ${parseAmount(q.total)===null?'Total unknown':money(parseAmount(q.total))} · ${q.scope||'Scope unknown'} · ${q.parts||'Parts type unknown'} · ${q.warranty||'Warranty unknown'}`)
   }
-  const comparable=comparableLow((data.quotes||[]).map(q=>({...q,total:parseAmount(q.total)})),data.confirmed)
-  if (comparable===-1) lines.push('Comparable quotes tied.')
+  const quotes=(data.quotes||[]).map(q=>({...q,total:parseAmount(q.total)}))
+  const differentScope=scopesDiffer(quotes)
+  const comparable=comparableLow(quotes,data.confirmed && !differentScope)
+  if (differentScope) lines.push('The written scope notes differ. Confirm the work and charges before comparing.')
+  else if (comparable===-1) lines.push('Comparable quotes tied.')
   else if(comparable!==null) lines.push(`Quote ${comparable+1} is the lowest comparable entered total.`)
   const prompts=concerns.filter(([id])=>data.flags?.includes(id)).map(([,label,ask])=>label+' · '+ask)
   for(const line of [...lines,...prompts].filter(Boolean)){
@@ -48,11 +58,11 @@ export function decisionHtml(data) {
 export function mountPricing(host, quoted, onChange, prominentDiscovery) {
   const find=selector=>host.querySelector(selector)
   const choices=items=>items.map(value=>`<option>${value}</option>`).join('')
-  const quoteRow=i=>`<tr><th scope="row">Quote ${i}</th>
-    <td><input aria-label="Quote ${i} total" data-field="total" inputmode="decimal" maxlength="10"></td>
-    <td><input aria-label="Quote ${i} included work" data-field="scope" maxlength="100" placeholder="Axle, units, work included"></td>
-    <td><select aria-label="Quote ${i} parts type" data-field="parts"><option value="">Unknown</option>${choices(['OEM','Aftermarket','Remanufactured','Service only','Mixed'])}</select></td>
-    <td><input aria-label="Quote ${i} warranty" data-field="warranty" maxlength="60" placeholder="Parts and labor terms"></td></tr>`
+  const quoteRow=i=>`<tr role="row"><th scope="row" role="rowheader">Quote ${i}</th>
+    <td role="cell"><span class="quote-field-label" aria-hidden="true">Total ($)</span><input aria-label="Quote ${i} total" data-field="total" inputmode="decimal" maxlength="10"></td>
+    <td role="cell"><span class="quote-field-label" aria-hidden="true">Included work</span><input aria-label="Quote ${i} included work" data-field="scope" maxlength="100" placeholder="Axle, units, work included"></td>
+    <td role="cell"><span class="quote-field-label" aria-hidden="true">Parts type</span><select aria-label="Quote ${i} parts type" data-field="parts"><option value="">Unknown</option>${choices(['OEM','Aftermarket','Remanufactured','Service only','Mixed'])}</select></td>
+    <td role="cell"><span class="quote-field-label" aria-hidden="true">Warranty</span><input aria-label="Quote ${i} warranty" data-field="warranty" maxlength="60" placeholder="Parts and labor terms"></td></tr>`
 
   host.innerHTML=`
     <div id="benchmark"></div><div class="quote-entry"></div>
@@ -67,9 +77,9 @@ export function mountPricing(host, quoted, onChange, prominentDiscovery) {
       <summary>Compare written quotes and find alternatives</summary>
       <p>Match the work, quantities, taxes and fees before comparing totals.</p>
       <button type="button" class="secondary" id="use-current-quote">Copy entered total to Quote 1</button>
-      <div class="quote-table" tabindex="0" role="region" aria-label="Competing quote inputs"><table>
-        <thead><tr><th>Quote</th><th>Total ($)</th><th>Included work</th><th>Parts type</th><th>Warranty</th></tr></thead>
-        <tbody>${quoteRow(1)}${quoteRow(2)}</tbody></table></div>
+      <div class="quote-table" tabindex="0" role="region" aria-label="Competing quote inputs"><table role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader">Quote</th><th role="columnheader">Total ($)</th><th role="columnheader">Included work</th><th role="columnheader">Parts type</th><th role="columnheader">Warranty</th></tr></thead>
+        <tbody role="rowgroup">${quoteRow(1)}${quoteRow(2)}</tbody></table></div>
       <label class="choice"><input type="checkbox" id="same-scope"> I checked that both quotes cover the same work, quantities, taxes and fees</label>
       <p id="quote-result" class="note" aria-live="polite"></p>
       <details class="option-disclosure"><summary>Explore repair and parts options</summary><dl class="option-list">
@@ -82,7 +92,7 @@ export function mountPricing(host, quoted, onChange, prominentDiscovery) {
     </details>
     <details class="market-options">
       <summary>Questions to investigate before approving</summary>
-      <p>Select what you still need explained.</p>
+      <p>Use these prompts to investigate the quote. Choose the questions you want to ask in Prepare your questions.</p>
       ${concerns.map(([id,label,ask])=>`<div class="concern"><label class="choice"><input type="checkbox" data-flag="${id}"> ${label}</label><p hidden>${ask}</p></div>`).join('')}
       <a href="${ftc}">FTC Auto Repair Basics</a>
     </details>`
@@ -120,8 +130,10 @@ export function mountPricing(host, quoted, onChange, prominentDiscovery) {
     const data=get()
     const quotes=data.quotes.map(q=>({...q,total:parseAmount(q.total)}))
     const invalid=data.quotes.some((q,i)=>q.total.trim() && quotes[i].total===null)
-    const lowest=comparableLow(quotes,data.confirmed)
+    const differentScope=scopesDiffer(quotes)
+    const lowest=comparableLow(quotes,data.confirmed && !differentScope)
     find('#quote-result').textContent=invalid?'Enter valid totals with up to two decimal places.'
+      :differentScope?'The written scope notes differ. Confirm that the work and charges match before comparing totals.'
       :lowest===-1?'The two comparable totals are equal. Check parts and warranty.'
       :lowest!==null?`Quote ${lowest+1} is the lowest comparable entered total by ${money(quotes[1-lowest].total-quotes[lowest].total)}. Review parts and warranty before choosing.`
       :'Enter both totals and scopes, then confirm comparable work and charges to see the lower quote.'

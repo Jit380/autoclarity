@@ -30,7 +30,7 @@ export function renderExplorer(root, catalog, {systems, scenarios}, lookup) {
         <div class="system-key" aria-label="Choose a system">
           ${systems.map((system, i) => `<button type="button" data-system="${system.id}" aria-pressed="false"><span>${String(i+1).padStart(2,'0')}</span> ${system.title}</button>`).join('')}
         </div>
-        <p class="diagram-note">Schematic component locations vary by vehicle.</p>
+        <p class="diagram-note">Use the system list for larger touch targets. Schematic component locations vary by vehicle.</p>
       </section>
       <aside class="system-details" id="part-details" aria-labelledby="part-title"></aside>
     </div>
@@ -110,14 +110,14 @@ export function renderExplorer(root, catalog, {systems, scenarios}, lookup) {
     retainSelection()
   }
 
-  function showScenario(scenario) {
+  function showScenario(scenario, restoredSystem) {
     activeScenario = scenario
     scenarioControls.forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.scenario === scenario.id)))
     root.querySelector('#symptom-response').innerHTML = `<p>${scenario.prepare}</p>
       <div class="scenario-systems">${scenario.systems.map(id => `<button type="button" data-related="${id}">${catalogueEntry(id).title}</button>`).join('')}</div>
       <div class="actions"><a href="${journeyLink(returnMode,{mode:'learn',symptom:scenario.id})}">Review a quote with this symptom</a></div>`
-    showSystem(selected)
+    showSystem(restoredSystem || catalogueEntry(scenario.systems[0]) || selected)
   }
 
   root.addEventListener('click', event => {
@@ -139,7 +139,7 @@ export function renderExplorer(root, catalog, {systems, scenarios}, lookup) {
   })
 
   drawView()
-  if (activeScenario) showScenario(activeScenario)
+  if (activeScenario) showScenario(activeScenario, catalogueEntry(lookup.get('system')))
   else showSystem(selected)
   if (scenarioMode && location.hash) symptomGuide.scrollIntoView()
 }
